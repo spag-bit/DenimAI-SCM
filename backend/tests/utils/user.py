@@ -1,9 +1,10 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app import crud
 from app.core.config import settings
 from app.models import User, UserCreate, UserUpdate
+from app.modules.tenants.service import DEFAULT_TENANT_ID, get_or_create_default_tenant
+from app.modules.users.service import create_user, get_user_by_email, update_user
 from tests.utils.utils import random_email, random_lower_string
 
 
@@ -20,10 +21,13 @@ def user_authentication_headers(
 
 
 def create_random_user(db: Session) -> User:
+    # Ensure default tenant exists
+    default_tenant = get_or_create_default_tenant(session=db)
+
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(email=email, password=password)
-    user = crud.create_user(session=db, user_create=user_in)
+    user = create_user(session=db, user_create=user_in, tenant_id=default_tenant.id)
     return user
 
 
@@ -35,15 +39,20 @@ def authentication_token_from_email(
 
     If the user doesn't exist it is created first.
     """
+    # Ensure default tenant exists
+    default_tenant = get_or_create_default_tenant(session=db)
+
     password = random_lower_string()
-    user = crud.get_user_by_email(session=db, email=email)
+    user = get_user_by_email(session=db, email=email, tenant_id=default_tenant.id)
     if not user:
         user_in_create = UserCreate(email=email, password=password)
-        user = crud.create_user(session=db, user_create=user_in_create)
+        user = create_user(
+            session=db, user_create=user_in_create, tenant_id=default_tenant.id
+        )
     else:
         user_in_update = UserUpdate(password=password)
         if not user.id:
             raise Exception("User id not set")
-        user = crud.update_user(session=db, db_user=user, user_in=user_in_update)
+        user = update_user(session=db, db_user=user, user_in=user_in_update)
 
     return user_authentication_headers(client=client, email=email, password=password)

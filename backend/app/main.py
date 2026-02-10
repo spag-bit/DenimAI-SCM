@@ -1,10 +1,12 @@
 import sentry_sdk
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.main import api_router
 from app.core.config import settings
+from app.core.exceptions import AppHTTPException
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:
@@ -29,5 +31,16 @@ if settings.all_cors_origins:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+
+@app.exception_handler(AppHTTPException)
+async def app_http_exception_handler(request: Request, exc: AppHTTPException) -> JSONResponse:
+    content: dict = {"detail": exc.detail}
+    if exc.code is not None:
+        content["code"] = exc.code
+    if exc.field is not None:
+        content["field"] = exc.field
+    return JSONResponse(status_code=exc.status_code, content=content)
+
 
 app.include_router(api_router, prefix=settings.API_V1_STR)

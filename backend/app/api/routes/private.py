@@ -9,6 +9,7 @@ from app.models import (
     User,
     UserPublic,
 )
+from app.modules.tenants.service import get_or_create_default_tenant
 
 router = APIRouter(tags=["private"], prefix="/private")
 
@@ -26,10 +27,12 @@ def create_user(user_in: PrivateUserCreate, session: SessionDep) -> Any:
     Create a new user.
     """
 
+    default_tenant = get_or_create_default_tenant(session=session)
     user = User(
         email=user_in.email,
         full_name=user_in.full_name,
         hashed_password=get_password_hash(user_in.password),
+        tenant_id=default_tenant.id,
     )
 
     session.add(user)
