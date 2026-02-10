@@ -10,11 +10,57 @@ An intelligent, AI-powered SaaS platform for denim garment manufacturing. Integr
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Ready-blue)
 ![Multi--Tenant](https://img.shields.io/badge/Multi--Tenant-Architected-success)
 
-## 📊 Product Vision
+## � Quick Navigation
+
+- **New to this project?** Start with [🚀 Quick Start (90 seconds)](#-90-second-quick-start)
+- **Want to understand the product?** See [📊 Product Vision](#-product-vision) and [👥 User Personas](#-user-personas)
+- **Building features?** Check [📋 Functional Requirements Matrix](#-functional-requirements-matrix) and [🏗️ Architecture](#-architecture)
+- **Planning implementation?** Review [📅 Development Phases](#-development-phases-enhanced) and [⚠️ Risk Management](#-risk-management)
+- **Going to production?** See [🚢 Deployment](#-deployment)
+- **Need reference docs?** Check [📚 Knowledge Base & References](#-knowledge-base--references)
+
+---
+
+## �📊 Product Vision
 
 **The Problem:** Denim manufacturers face critical challenges in maintaining color consistency across batches, detecting fabric defects efficiently, and predicting production delays accurately. These processes are largely manual, error-prone, and time-consuming, leading to quality inconsistencies, waste, and missed deadlines.
 
 **The Solution:** Denim AI Supply Chain Manager combines three AI/ML capabilities into a unified platform purpose-built for denim manufacturing, replacing fragmented manual processes with real-time, data-driven decision-making.
+
+---
+
+## 🚀 90-Second Quick Start
+
+**Get the platform running in under 2 minutes:**
+
+```bash
+# 1. Clone and navigate (30s)
+git clone https://github.com/spag-bit/DenimAI-SCM.git
+cd DenimAI-SCM
+
+# 2. Backend setup (30s)
+cd backend
+python -m venv venv
+# Windows
+venv\Scripts\activate
+# macOS/Linux
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload &
+
+# 3. Frontend setup (30s)
+cd ../frontend
+npm install
+npm run dev &
+```
+
+✅ Done! Open [http://localhost:5173](http://localhost:5173)
+
+📖 **For detailed setup instructions**, see [🚀 Getting Started](#-getting-started) section.
+
+📚 **Try the API** at [http://localhost:8000/docs](http://localhost:8000/docs) (Swagger UI)
+
+---
 
 ## 🎯 Key Business Outcomes
 
@@ -293,6 +339,69 @@ All 48 functional requirements across 7 domains:
 - **Pagination**: Handle large alert volumes efficiently
 
 ## 🏗️ Architecture
+
+### System Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         React SPA Frontend (React 19 + Vite)          │
+│              (TanStack Query + Zustand + Tailwind CSS)               │
+└────────────────────────────┬────────────────────────────────────────┘
+                             │ TypeScript Client
+                             │ (Auto-generated from OpenAPI)
+                             ▼
+            ┌────────────────────────────────────┐
+            │      Traefik Reverse Proxy          │
+            │   (SSL, Load Balancing, Routing)   │
+            └────────────────┬───────────────────┘
+                             │
+            ┌────────────────▼───────────────────┐
+            │    FastAPI Backend (Python 3.11)   │
+            │  ┌─────────────────────────────┐  │
+            │  │  Tenant Isolation Layer     │  │
+            │  │  (tenant_id on all routes)  │  │
+            │  └─────────────────────────────┘  │
+            │  ┌─────────────────────────────┐  │
+            │  │  API Endpoints              │  │
+            │  │  • /api/v1/color/*          │  │
+            │  │  • /api/v1/defects/*        │  │
+            │  │  • /api/v1/delays/*         │  │
+            │  │  • /api/v1/dashboard/*      │  │
+            │  │  • /api/v1/alerts/*         │  │
+            │  └─────────────────────────────┘  │
+            │  ┌─────────────────────────────┐  │
+            │  │  ML Services (Embedded)     │  │
+            │  │  • YOLOv8 (Defects)         │  │
+            │  │  • XGBoost (Delay Pred)     │  │
+            │  │  • scikit-image (Colors)    │  │
+            │  └─────────────────────────────┘  │
+            │  ┌─────────────────────────────┐  │
+            │  │  WebSocket Channel          │  │
+            │  │  (Job completion, Alerts)   │  │
+            │  └─────────────────────────────┘  │
+            └────────┬──────────────┬────────────┘
+                     │              │
+     ┌───────────────▼──┐   ┌──────▼──────────────┐
+     │  PostgreSQL DB   │   │  Image Storage      │
+     │  (Production)    │   │  (Tenant-scoped)    │
+     │  • Multi-tenant  │   │  • Local FS (MVP)   │
+     │  • RBAC roles    │   │  • S3 (Phase 2)     │
+     │  • Audit logs    │   │  • MinIO ready      │
+     └──────────────────┘   └─────────────────────┘
+
+Future (Phase 2+):
+┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
+│ Redis Cache      │  │ Load Balancer    │  │ APM/Monitoring   │
+│ (Dashboard agg)  │  │ (Multi-instance) │  │ (Prometheus)     │
+└──────────────────┘  └──────────────────┘  └──────────────────┘
+```
+
+**Key Architecture Principles:**
+1. **Multi-tenant by design**: `tenant_id` enforced at query layer
+2. **Async ML processing**: Background jobs + WebSocket notifications
+3. **Type-safe client**: Auto-generated from OpenAPI spec
+4. **Real-time comms**: WebSocket for notifications, not polling
+5. **Graceful degradation**: Works without ML services
 
 ### Multi-Tenant Design
 - **Shared Database with Tenant Isolation**: Enforced at the query layer - every resource contains a `tenant_id`
@@ -995,6 +1104,17 @@ npm run build
 
 ## 📚 Knowledge Base & References
 
+### Standard Project Files
+
+This project follows 2026 GitHub best practices. In addition to this README, see:
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** - How to contribute, code style, commit conventions
+- **[.github/ISSUE_TEMPLATE/](https://github.com/spag-bit/DenimAI-SCM/issues/new)** - Bug report and feature request templates
+- **[.github/PULL_REQUEST_TEMPLATE.md](.github/pull_request_template.md)** - PR guidelines and checklist
+- **[CHANGELOG.md](CHANGELOG.md)** - Version history and breaking changes
+- **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** - Community guidelines
+- **[LICENSE](LICENSE)** - MIT License
+
 ### Complete Planning Documentation
 
 All strategic planning, architecture decisions, and implementation roadmaps are documented in the `_bmad-output` directory:
@@ -1042,24 +1162,62 @@ All strategic planning, architecture decisions, and implementation roadmaps are 
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please follow these guidelines:
+Contributions are welcome! **For detailed contributing guidelines**, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+### Quick Contribution Workflow
+
+1. **Fork** the repository
+2. **Create a feature branch** (`git checkout -b feature/AmazingFeature`)
+3. **Make your changes** (see code style below)
+4. **Commit** with conventional format (`git commit -m 'feat: add amazing feature'`)
+5. **Push** to your branch (`git push origin feature/AmazingFeature`)
+6. **Open a Pull Request** (use [template](.github/pull_request_template.md))
 
 ### Code Style
-- Backend: Follow PEP 8 (use `black` formatter)
-- Frontend: Follow Airbnb style guide (use `eslint` + `prettier`)
-- Commit messages: Use conventional commits format
+
+**Backend (Python):**
+```bash
+# Install linting tools
+pip install black flake8 isort
+
+# Format code
+black backend/
+isort backend/
+
+# Check for issues
+flake8 backend/
+```
+
+**Frontend (TypeScript):**
+```bash
+cd frontend
+npm run lint      # Run ESLint
+npm run format    # Run Prettier
+```
+
+**Commit Messages:**
+Use [Conventional Commits](https://www.conventionalcommits.org/)
+- `feat: add color Lab feature`
+- `fix: resolve delay prediction bug`
+- `docs: update README`
+- `test: add defect detection tests`
+- `refactor: optimize query performance`
+- `chore: update dependencies`
 
 ### Planning & Architecture
-Before implementing new features, refer to:
-- **PRD**: [_bmad-output/planning-artifacts/prd.md](_bmad-output/planning-artifacts/prd.md) - Product requirements and user journeys
-- **Architecture**: [_bmad-output/planning-artifacts/architecture.md](_bmad-output/planning-artifacts/architecture.md) - Technical decisions and constraints
-- **Epics & Stories**: [_bmad-output/planning-artifacts/epics.md](_bmad-output/planning-artifacts/epics.md) - Implementation roadmap and story breakdown
+
+Before implementing new features, **always consult**:
+
+✅ **[PRD](_bmad-output/planning-artifacts/prd.md)** - What problem are you solving?  
+✅ **[Architecture Document](_bmad-output/planning-artifacts/architecture.md)** - How should it fit?  
+✅ **[Epics & Stories](_bmad-output/planning-artifacts/epics.md)** - What story covers this work?  
+✅ **[UX Design Spec](_bmad-output/planning-artifacts/ux-design-specification.md)** - What interface is expected?  
+
+### Reporting Issues
+
+🐛 **Found a bug?** Use [Bug Report Template](https://github.com/spag-bit/DenimAI-SCM/issues/new?template=bug_report.md)  
+💡 **Have a feature idea?** Use [Feature Request Template](https://github.com/spag-bit/DenimAI-SCM/issues/new?template=feature_request.md)  
+❓ **Have a question?** Start a [Discussion](https://github.com/spag-bit/DenimAI-SCM/discussions)  
 
 ## 📝 License
 
