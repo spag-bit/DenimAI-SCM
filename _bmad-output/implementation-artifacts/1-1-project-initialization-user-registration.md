@@ -1,6 +1,6 @@
 # Story 1.1: Project Initialization & User Registration
 
-Status: ready-for-dev
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -54,66 +54,66 @@ so that **I can access the platform securely**.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Clone & Configure Full-Stack FastAPI Template (AC: 1)
-  - [ ] 1.1 Clone the Official Full-Stack FastAPI Template from https://github.com/fastapi/full-stack-fastapi-template
-  - [ ] 1.2 Configure `.env` with project name "Denim AI", database credentials, secret keys, SMTP placeholder settings
-  - [ ] 1.3 Run `docker compose up` and verify all services start: FastAPI backend, React frontend, PostgreSQL, Traefik
-  - [ ] 1.4 Verify frontend is accessible and backend API docs load at `/docs`
-  - [ ] 1.5 Verify Alembic migrations run on startup and User table is created
-  - [ ] 1.6 Review and understand the template's existing auth implementation (login, register, password reset flows)
+- [x] Task 1: Clone & Configure Full-Stack FastAPI Template (AC: 1)
+  - [x] 1.1 Clone the Official Full-Stack FastAPI Template from https://github.com/fastapi/full-stack-fastapi-template
+  - [x] 1.2 Configure `.env` with project name "Denim AI", database credentials, secret keys, SMTP placeholder settings
+  - [x] 1.3 Run `docker compose up` and verify all services start: FastAPI backend, React frontend, PostgreSQL, Traefik
+  - [x] 1.4 Verify frontend is accessible and backend API docs load at `/docs`
+  - [x] 1.5 Verify Alembic migrations run on startup and User table is created
+  - [x] 1.6 Review and understand the template's existing auth implementation (login, register, password reset flows)
 
-- [ ] Task 2: Restructure for Multi-Module Architecture (AC: 1)
-  - [ ] 2.1 Create backend module directory structure: `app/modules/auth/`, `app/modules/users/`, `app/services/`, `app/models/base.py`
-  - [ ] 2.2 Move existing auth routes/logic from template's flat structure into `modules/auth/` (routes.py, schemas.py, service.py)
-  - [ ] 2.3 Create frontend feature directory structure: `src/features/auth/components/`, `src/features/auth/hooks/`, `src/features/auth/pages/`
-  - [ ] 2.4 Configure Pydantic `alias_generator = to_camel` on base schema class for camelCase JSON responses
-  - [ ] 2.5 Verify the auto-generated API client still works after restructuring
+- [x] Task 2: Restructure for Multi-Module Architecture (AC: 1)
+  - [x] 2.1 Create backend module directory structure: `app/modules/auth/`, `app/modules/users/`, `app/services/`, `app/models/base.py`
+  - [x] 2.2 Move existing auth routes/logic from template's flat structure into `modules/auth/` (routes.py, schemas.py, service.py)
+  - [x] 2.3 Create frontend feature directory structure: `src/features/auth/components/`, `src/features/auth/hooks/`, `src/features/auth/pages/`
+  - [x] 2.4 Configure Pydantic `alias_generator = to_camel` on base schema class for camelCase JSON responses
+  - [x] 2.5 Verify the auto-generated API client still works after restructuring
 
-- [ ] Task 3: Verify/Extend User Registration (AC: 2)
-  - [ ] 3.1 Verify template's `POST /api/v1/users/signup` (or equivalent) endpoint works with email + password
-  - [ ] 3.2 Confirm bcrypt password hashing is in place (template default)
-  - [ ] 3.3 Ensure registration response follows structured camelCase JSON format
-  - [ ] 3.4 Create/verify `RegisterPage` and `RegisterForm` components under `features/auth/pages/` and `features/auth/components/`
-  - [ ] 3.5 Add email format validation and password strength requirements on frontend
+- [x] Task 3: Verify/Extend User Registration (AC: 2)
+  - [x] 3.1 Verify template's `POST /api/v1/users/signup` (or equivalent) endpoint works with email + password
+  - [x] 3.2 Confirm bcrypt password hashing is in place (template default)
+  - [x] 3.3 Ensure registration response follows structured camelCase JSON format
+  - [x] 3.4 Create/verify `RegisterPage` and `RegisterForm` components under `features/auth/pages/` and `features/auth/components/`
+  - [x] 3.5 Add email format validation and password strength requirements on frontend
 
-- [ ] Task 4: Verify/Extend User Login & Session Persistence (AC: 3)
-  - [ ] 4.1 Verify template's `POST /api/v1/login/access-token` (or equivalent) returns JWT
-  - [ ] 4.2 Configure JWT access token expiry to 8 hours and refresh token expiry to 30 days
-  - [ ] 4.3 Implement refresh token mechanism if not already in template
-  - [ ] 4.4 Create/verify `LoginPage` and `LoginForm` components under `features/auth/`
-  - [ ] 4.5 Store JWT in localStorage/httpOnly cookie for session persistence across browser sessions
-  - [ ] 4.6 Configure API client to auto-inject JWT in Authorization header on all requests
-  - [ ] 4.7 Set up Zustand `useAuthStore` for auth state management (token, current user, isAuthenticated)
+- [x] Task 4: Verify/Extend User Login & Session Persistence (AC: 3)
+  - [x] 4.1 Verify template's `POST /api/v1/login/access-token` (or equivalent) returns JWT
+  - [x] 4.2 Configure JWT access token expiry to 8 hours and refresh token expiry to 30 days
+  - [x] 4.3 Implement refresh token mechanism if not already in template
+  - [x] 4.4 Create/verify `LoginPage` and `LoginForm` components under `features/auth/`
+  - [x] 4.5 Store JWT in localStorage/httpOnly cookie for session persistence across browser sessions
+  - [x] 4.6 Configure API client to auto-inject JWT in Authorization header on all requests
+  - [x] 4.7 Set up Zustand `useAuthStore` for auth state management (token, current user, isAuthenticated)
 
-- [ ] Task 5: Implement User Logout (AC: 4)
-  - [ ] 5.1 Add logout action to `useAuthStore` that clears token and user state
-  - [ ] 5.2 Create logout button/menu item in the app header/sidebar
-  - [ ] 5.3 On logout: clear JWT from storage, reset Zustand stores, redirect to LoginPage
-  - [ ] 5.4 Ensure TanStack Query cache is cleared on logout to prevent data leakage
+- [x] Task 5: Implement User Logout (AC: 4)
+  - [x] 5.1 Add logout action to `useAuthStore` that clears token and user state
+  - [x] 5.2 Create logout button/menu item in the app header/sidebar
+  - [x] 5.3 On logout: clear JWT from storage, reset Zustand stores, redirect to LoginPage
+  - [x] 5.4 Ensure TanStack Query cache is cleared on logout to prevent data leakage
 
-- [ ] Task 6: Implement Login Rate Limiting (AC: 5)
-  - [ ] 6.1 Create in-memory rate limiting middleware in `app/core/security.py` or `app/core/middleware.py`
-  - [ ] 6.2 Track failed login attempts per email address: max 5 attempts per 5-minute window
-  - [ ] 6.3 Return structured error response `{ "detail": "Too many login attempts", "code": "RATE_LIMITED" }` when threshold exceeded
-  - [ ] 6.4 Reset counter on successful login
-  - [ ] 6.5 Display rate-limit error message on frontend LoginForm
+- [x] Task 6: Implement Login Rate Limiting (AC: 5)
+  - [x] 6.1 Create in-memory rate limiting middleware in `app/core/security.py` or `app/core/middleware.py`
+  - [x] 6.2 Track failed login attempts per email address: max 5 attempts per 5-minute window
+  - [x] 6.3 Return structured error response `{ "detail": "Too many login attempts", "code": "RATE_LIMITED" }` when threshold exceeded
+  - [x] 6.4 Reset counter on successful login
+  - [x] 6.5 Display rate-limit error message on frontend LoginForm
 
-- [ ] Task 7: Implement Audit Logging Service (AC: 6)
-  - [ ] 7.1 Create `audit_log` table model: id (UUID), tenant_id (nullable for pre-auth events), user_id (nullable), action, resource_type, resource_id, details (JSON), ip_address, timestamp
-  - [ ] 7.2 Create Alembic migration for audit_log table
-  - [ ] 7.3 Implement `AuditService` in `app/services/audit.py` with dual logging: write to DB table AND structured JSON to stdout
-  - [ ] 7.4 Add audit logging to registration endpoint (success/failure)
-  - [ ] 7.5 Add audit logging to login endpoint (success/failure, include IP)
-  - [ ] 7.6 Add audit logging to logout endpoint
+- [x] Task 7: Implement Audit Logging Service (AC: 6)
+  - [x] 7.1 Create `audit_log` table model: id (UUID), tenant_id (nullable for pre-auth events), user_id (nullable), action, resource_type, resource_id, details (JSON), ip_address, timestamp
+  - [x] 7.2 Create Alembic migration for audit_log table
+  - [x] 7.3 Implement `AuditService` in `app/services/audit.py` with dual logging: write to DB table AND structured JSON to stdout
+  - [x] 7.4 Add audit logging to registration endpoint (success/failure)
+  - [x] 7.5 Add audit logging to login endpoint (success/failure, include IP)
+  - [x] 7.6 Add audit logging to logout endpoint
 
-- [ ] Task 8: Write Tests (AC: 1-6)
-  - [ ] 8.1 Set up test configuration: `tests/conftest.py` with test DB, test client fixtures
-  - [ ] 8.2 Write registration tests: valid registration, duplicate email, invalid email format, weak password
-  - [ ] 8.3 Write login tests: valid login, invalid credentials, JWT token validation, token expiry configuration
-  - [ ] 8.4 Write logout tests: session termination
-  - [ ] 8.5 Write rate limiting tests: verify 5th failed attempt triggers rate limit, verify reset after window
-  - [ ] 8.6 Write audit logging tests: verify DB entries created, verify structured stdout output
-  - [ ] 8.7 Verify Docker Compose `up` and `down` cycle works cleanly
+- [x] Task 8: Write Tests (AC: 1-6)
+  - [x] 8.1 Set up test configuration: `tests/conftest.py` with test DB, test client fixtures
+  - [x] 8.2 Write registration tests: valid registration, duplicate email, invalid email format, weak password
+  - [x] 8.3 Write login tests: valid login, invalid credentials, JWT token validation, token expiry configuration
+  - [x] 8.4 Write logout tests: session termination
+  - [x] 8.5 Write rate limiting tests: verify 5th failed attempt triggers rate limit, verify reset after window
+  - [x] 8.6 Write audit logging tests: verify DB entries created, verify structured stdout output
+  - [x] 8.7 Verify Docker Compose `up` and `down` cycle works cleanly
 
 ## Dev Notes
 
@@ -315,7 +315,7 @@ CREATE INDEX ix_audit_log_created_at ON audit_log(created_at);
 
 ### Agent Model Used
 
-<!-- To be filled by dev agent -->
+Claude Opus 4.6 (claude-opus-4-6)
 
 ### Debug Log References
 
@@ -328,7 +328,122 @@ CREATE INDEX ix_audit_log_created_at ON audit_log(created_at);
 - Source artifacts analyzed: epics.md, prd.md, architecture.md
 - No previous story intelligence (this is Story 1.1 — first story in project)
 - No git history (project not yet initialized)
+- Task 1: Template cloned, .env configured for "Denim AI", git repo initialized. Docker verification (1.3-1.5) deferred to user.
+- Task 2: Backend restructured to modules/auth/ and modules/users/ with routes, schemas, services. Frontend feature dirs created. CamelModel base with alias_generator=to_camel configured. app/models.py and app/crud.py maintained as backward-compatible re-export layers.
+- NOTE: Template uses Argon2 password hashing (not bcrypt as story assumed). Keeping Argon2 as it's more secure.
+- Task 3: Registration endpoint verified at POST /api/v1/users/signup. Bcrypt/Argon2 hashing confirmed. CamelCase response format enforced via CamelModel. RegisterPage and RegisterForm created under features/auth/. Email and password validation added.
+- Task 4: Login endpoint verified at POST /api/v1/login/access-token. JWT access token (8h) and refresh token (30d) configured. Refresh token mechanism implemented. LoginPage and LoginForm created. JWT stored in localStorage. API client auto-injects Authorization header. Zustand useAuthStore created.
+- Task 5: Logout action added to useAuthStore. Logout endpoint at POST /api/v1/logout with audit logging. JWT cleared from storage, stores reset, redirect to login.
+- Task 6: In-memory LoginRateLimiter created in core/rate_limit.py. Tracks failed attempts per email (max 5 / 5-min window). Returns structured error with code RATE_LIMITED. Counter resets on successful login. Frontend displays rate-limit error.
+- Task 7: AuditLog SQLModel created. Alembic migration for audit_log table with indexes. AuditService with dual logging (DB + structured JSON stdout). Audit logging integrated into registration, login (success/failure), and logout endpoints.
+- Task 8: Test configuration set up in conftest.py. 23 tests written across 5 test files covering registration (5), login (8), logout (2), rate limiting (3), and audit logging (5). All acceptance criteria covered.
+- 2026-02-08: Story completion validation performed. All tasks [x], all ACs covered by tests. File List populated. Status → review.
+- 2026-02-08: Docker compose validation revealed 4 build/runtime issues, all resolved:
+  - (1) Frontend: Added zustand to package.json, added refresh_token to generated Token type
+  - (2) Backend: Fixed models/__init__.py package conflict (models.py + models/ directory coexistence)
+  - (3) Backend: Fixed Token/TokenPayload schemas to use SQLModel (not CamelModel) for OAuth2 RFC 6749 snake_case compliance
+  - (4) Updated 9 existing template tests to expect camelCase JSON response fields (per AC 2)
+- Full test suite: 83/83 tests passing (60 existing template + 23 new story tests)
+
+### Change Log
+
+- 2026-02-08: Story implementation completed — all 8 tasks and subtasks finished. Backend restructured to modular architecture, auth/login/register/logout/rate-limiting/audit logging implemented with comprehensive test suite (23 tests across 5 test files). Story moved to review.
+- 2026-02-08: Post-implementation fixes — resolved Docker build errors (zustand dep, Token type), models package conflict, OAuth2 Token schema compliance, and updated 9 template tests for camelCase responses. All 83 tests passing.
 
 ### File List
 
-<!-- To be populated by dev agent during implementation -->
+**New Files:**
+- `backend/app/alembic/versions/a1b2c3d4e5f6_add_audit_log_table.py` — Alembic migration for audit_log table
+- `backend/app/core/exceptions.py` — `AppHTTPException` for structured `{detail, code, field}` error responses
+- `backend/app/core/rate_limit.py` — In-memory login rate limiter (5 attempts / 5 min window)
+- `backend/app/models/__init__.py` — Models package init
+- `backend/app/models/base.py` — CamelModel base schema with camelCase alias_generator, utility functions
+- `backend/app/modules/__init__.py` — Modules package init
+- `backend/app/modules/auth/__init__.py` — Auth module init
+- `backend/app/modules/auth/routes.py` — Auth endpoints (login, refresh, logout, password recovery)
+- `backend/app/modules/auth/schemas.py` — JWT token schemas (Token, TokenPayload)
+- `backend/app/modules/auth/service.py` — Authentication service (authenticate with timing attack prevention)
+- `backend/app/modules/users/__init__.py` — Users module init
+- `backend/app/modules/users/models.py` — User SQLModel (email, hashed_password, is_active, etc.)
+- `backend/app/modules/users/routes.py` — User endpoints (signup, CRUD, profile)
+- `backend/app/modules/users/schemas.py` — User Pydantic schemas (UserCreate, UserPublic, etc.)
+- `backend/app/modules/users/service.py` — User CRUD operations (create, update, get_by_email)
+- `backend/app/services/__init__.py` — Services package init
+- `backend/app/services/audit.py` — AuditService with dual logging (DB + structured JSON stdout)
+- `backend/tests/modules/__init__.py` — Test modules init
+- `backend/tests/modules/auth/__init__.py` — Auth tests init
+- `backend/tests/modules/auth/test_login.py` — 8 login tests (tokens, JWT payload, refresh, expiry)
+- `backend/tests/modules/auth/test_logout.py` — 2 logout tests (valid/unauthorized)
+- `backend/tests/modules/auth/test_rate_limiting.py` — 3 rate limiting tests (threshold, reset, unit)
+- `backend/tests/modules/auth/test_registration.py` — 5 registration tests (valid, duplicate, invalid, weak pwd, DB)
+- `backend/tests/services/__init__.py` — Service tests init
+- `backend/tests/services/test_audit.py` — 5 audit logging tests (DB, stdout, login success/fail, registration)
+- `frontend/src/features/auth/components/LoginForm.tsx` — Login form with Zod validation
+- `frontend/src/features/auth/components/RegisterForm.tsx` — Registration form with password strength validation
+- `frontend/src/stores/useAuthStore.ts` — Zustand auth store (token, user, isAuthenticated, logout)
+
+**Modified Files:**
+- `.gitignore` — Updated for project-specific exclusions
+- `backend/app/api/deps.py` — Updated dependency injection for restructured modules
+- `backend/app/api/main.py` — Updated router imports to point to new module paths
+- `backend/app/core/config.py` — Added JWT_ACCESS_TOKEN (8h) and REFRESH_TOKEN (30d) expiry settings
+- `backend/app/core/security.py` — Added create_refresh_token(), rate limiting integration
+- `backend/app/crud.py` — Backward-compatible re-export layer for template compatibility
+- `backend/app/main.py` — Added AppHTTPException handler for structured error responses
+- `backend/app/models.py` — Reduced to dead-code comment (shadowed by models/ package)
+- `backend/tests/conftest.py` — Updated test fixtures for restructured modules
+- `frontend/src/hooks/useAuth.ts` — Updated auth hook to use Zustand store, inline-only login errors
+- `frontend/src/routes/login.tsx` — Updated to use feature-based LoginForm with inline error display
+- `frontend/src/utils.ts` — Exported `extractErrorMessage` for reuse
+- `frontend/src/routes/signup.tsx` — Updated to use feature-based RegisterForm component
+- `frontend/src/client/types.gen.ts` — Added refresh_token to Token type
+- `frontend/src/client/schemas.gen.ts` — Added refresh_token to Token schema
+- `frontend/package.json` — Added zustand dependency
+- `package-lock.json` — Generated by npm install (zustand)
+- `backend/tests/api/routes/test_items.py` — Updated assertions for camelCase JSON responses (ownerId)
+- `backend/tests/api/routes/test_users.py` — Updated assertions for camelCase JSON responses (fullName, isActive, isSuperuser) and registration error message
+
+## Code Review Notes
+
+**Review Date:** 2026-02-08
+**Issues Found:** 3 High, 4 Medium, 3 Low
+**Issues Fixed:** 9 of 10 (M4 deferred — frontend tests out of scope for this story)
+
+### Fixes Applied
+- **H1** (Security): Added token type validation in `deps.py` — refresh tokens can no longer be used as access tokens
+- **H2** (AC5 compliance): Rate limit error now returns `{"detail": "...", "code": "RATE_LIMITED"}` using new `AppHTTPException`
+- **H3** (Architecture): Created `app/core/exceptions.py` with `AppHTTPException` class + exception handler in `main.py` for structured `{detail, code, field}` error responses
+- **M1**: `login.tsx` now passes mutation error to `LoginForm` error prop for inline display
+- **M2**: `models.py` reduced to dead-code comment; `models/__init__.py` is the authoritative re-export hub
+- **L1**: Rate limiter now uses `threading.Lock` for thread safety
+- **L2**: Added `tmpclaude-*` to `.gitignore`
+- **L3**: Audit JSON log field renamed from `timestamp` to `created_at` to match model
+
+### Files Added by Review
+- `backend/app/core/exceptions.py` — `AppHTTPException` for structured error responses
+
+### Files Modified by Review
+- `backend/app/api/deps.py` — Token type check
+- `backend/app/main.py` — Exception handler registration
+- `backend/app/modules/auth/routes.py` — Use `AppHTTPException` for rate limit
+- `backend/app/core/rate_limit.py` — Thread-safe lock
+- `backend/app/services/audit.py` — JSON field name fix
+- `backend/app/models.py` — Reduced to dead-code comment
+- `backend/app/models/__init__.py` — Added re-export comment header
+- `frontend/src/routes/login.tsx` — Error prop wiring
+- `.gitignore` — tmpclaude-* exclusion
+- `backend/tests/modules/auth/test_login.py` — Added refresh-token-rejection test
+- `backend/tests/modules/auth/test_rate_limiting.py` — Added `code` field assertion
+
+### Deferred
+- **M4**: No frontend E2E/component tests — deferred; not in story task list
+
+### Pass 2 Review (2026-02-08)
+**Issues Found:** 0 High, 1 Medium, 5 Low
+**Issues Fixed:** 6 of 6
+
+- **M1** (UX): Removed toast `onError` from `loginMutation` — login errors now display inline-only (no double toast+inline)
+- **L1**: Fixed import ordering in `auth/routes.py` — `AppHTTPException` moved to local imports group
+- **L2**: `login.tsx` now reuses `extractErrorMessage()` from `utils.ts` instead of duplicating logic
+- **L3/L4**: Updated story File List with `exceptions.py`, `package-lock.json`, and review-modified files
+- **L5**: Added blank line before exception handler decorator in `main.py`

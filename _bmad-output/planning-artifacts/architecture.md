@@ -10,6 +10,8 @@ stepsCompleted:
   - step-08-complete.md
 inputDocuments:
   - prd.md
+  - ux-design-specification.md
+  - ux-design-directions.html
 workflowType: 'architecture'
 project_name: 'Sample'
 user_name: 'Master'
@@ -853,6 +855,185 @@ User Action → Frontend Feature
 - [x] Component boundaries established (routes → services → models)
 - [x] Integration points mapped (shared services, WebSocket, job tracking)
 - [x] Requirements to structure mapping complete (7 FR categories → modules)
+
+## UX Architecture Decisions
+
+### Design Direction
+
+**Selected: Direction 1 — Clean Professional** (scored 23/25 across readability, data density, mobile suitability, performance, and color accuracy).
+
+Six directions were evaluated as interactive HTML mockups (see `ux-design-directions.html`):
+
+| # | Direction | Score | Summary |
+|---|---|---|---|
+| 1 | **Clean Professional (Selected)** | 23/25 | Dark navy sidebar, white content area, blue primary accent, orange data values. Standard SaaS work-application aesthetic. |
+| 2 | Soft Neutral | 22/25 | Warmer stone/gray tones. More textile/craft-industry feel. |
+| 3 | Dark Professional | 19/25 | Professional dark mode. Good for low-light; poor in bright factory environments. |
+| 4 | Compact Data-Dense | 21/25 | Tighter spacing for power users. Not factory-floor friendly. |
+| 5 | Factory-Friendly | 22/25 | Larger touch targets (48px+), bolder status colors. Less data per screen. |
+| 6 | Blue Tint | 21/25 | Blue-tinted backgrounds for brand identity. May affect color accuracy perception. |
+
+**Why Clean Professional wins:**
+- White backgrounds provide maximum contrast under factory lighting with glare
+- Zero GPU-heavy effects — no blur, glow, or transparency compositing
+- Neutral white/gray backgrounds don't tint color swatch perception (critical for Color Lab)
+- Standard responsive patterns work reliably across all devices
+- Factory workers recognize this as "work software" not "entertainment software"
+
+### Design System & Tokens
+
+**Framework:** Tailwind CSS 4.x + shadcn/ui (aligned with starter template).
+
+**Implementation approach:** Extend shadcn/ui components with custom variant props rather than creating wrapper components. Variants compose with existing shadcn/ui props (size, disabled, etc.).
+
+**Design Tokens (Clean Professional palette):**
+
+| Token | Value | Purpose |
+|---|---|---|
+| `--background` | #f5f6f8 | App background |
+| `--surface` | #ffffff | Card/panel backgrounds |
+| `--foreground` | #111827 | Primary text |
+| `--muted` | #6b7280 | Secondary text |
+| `--border` | #e5e7eb | Default borders |
+| `--sidebar-bg` | #0f172a | Dark navy sidebar |
+| `--sidebar-text` | #94a3b8 | Sidebar label text |
+| `--sidebar-active` | #2563eb | Sidebar active highlight |
+| `--primary` | #2563eb | Primary actions, buttons, navigation |
+| `--data-accent` | #ea580c | Process parameters, data values in JetBrains Mono |
+| `--status-pass` | #059669 | PASS / success / validated |
+| `--status-fail` | #dc2626 | FAIL / error / critical |
+| `--status-warning` | #d97706 | WARNING / medium severity |
+
+**Typography:**
+- **UI typeface:** Inter — clean sans-serif, excellent at small sizes for dense data tables
+- **Data typeface:** JetBrains Mono — used exclusively for measured/calculated values (Delta E, confidence %, batch IDs, recipe parameters)
+- **Body minimum:** 14px — ensures readability on factory floor monitors and mobile
+- **Type scale:** 8px base unit, 1.25 ratio (11px–24px range)
+
+**Spacing:** 8px base unit. All spacing values are multiples of 8px (4px tight → 48px page-level).
+
+### Layout Architecture
+
+**App Shell Structure:**
+
+| Element | Dimension | Notes |
+|---|---|---|
+| Sidebar | 200px (desktop), 64px collapsed (tablet), bottom nav (mobile) | Icon + text labels; blue active highlight |
+| Top bar | 48px height | Breadcrumb navigation + notification bell + user avatar |
+| Toolbar tabs | 48px height | Module sub-navigation (e.g., Analyze / Compare / Formula / Simulate) |
+| Left panel | 50% width (desktop) | Upload zone and input controls. Persists across tab switches. |
+| Right panel | 50% width (desktop) | Results, analysis, comparisons. Scrolls independently. |
+| Touch targets | 44px minimum, 48px primary actions | All interactive elements |
+
+**Consistent Module Grammar:** Every module follows the same structural pattern: sidebar navigation → toolbar tabs → two-panel layout (input left, results right). A user who learns one module can navigate any module.
+
+### Responsive Strategy
+
+**Desktop-First, Factory-Aware.**
+
+| Breakpoint | Density | Layout | Target Users |
+|---|---|---|---|
+| Desktop (1280px+) | Full | Sidebar (200px) + toolbar + two-panel side-by-side | Carlos, Amara, Nadia |
+| Tablet (768–1279px) | Medium | Sidebar collapsed (64px icons) + single panel with tab switching | Fatima, David |
+| Mobile (<768px) | Minimal | Bottom navigation bar (5 icons) + single panel + swipe | On-the-go supervisors, quick inspections |
+
+**Mobile MVP Scope:** All modules accessible. Upload and view results for Color Lab and QC. Dashboard and alerts fully functional. Parametric tuning adapted for touch with larger controls. Complex multi-panel views collapse to single-column with tab switching.
+
+### UX Status & Feedback Patterns
+
+**Triple Reinforcement Rule:** Every status indicator uses color + icon + text. Never rely on color alone.
+
+| Status | Color | Icon | Text | Border |
+|---|---|---|---|---|
+| PASS / Success | Green (#059669) | Checkmark circle | "PASS" / "Validated" | Green left border |
+| WARNING / Medium | Amber (#d97706) | Alert triangle | "WARNING" / "Medium Risk" | Amber left border |
+| FAIL / Critical | Red (#dc2626) | X circle | "FAIL" / "High Risk" | Red left border |
+| Processing | Blue (#2563eb) | Info circle | "Processing" / "Analyzing" | Blue left border |
+| Predicted / Simulated | Blue at 60% opacity | Dashed border + "SIM" badge | "Predicted" / "Simulated" | Dashed border |
+
+**Predicted vs Actual Data Distinction (Critical for Color Lab):**
+
+| Data Type | Border | Opacity | Badge | Font |
+|---|---|---|---|---|
+| Measured / Actual | Solid | 100% | None | JetBrains Mono, full weight |
+| Predicted / Simulated | Dashed (2px) | 60% accent colors | "SIM" badge (blue) | JetBrains Mono, normal weight |
+| Validated | Solid + green | 100% | Checkmark icon | JetBrains Mono, full weight |
+
+### Custom UI Components
+
+14 custom components required beyond shadcn/ui base. Implementation prioritized by sprint:
+
+**Phase 1 — Core Flow (Sprint 1–2):**
+
+| Component | Purpose | Used In |
+|---|---|---|
+| `ImageUploadZone` | Drag-drop + camera capture entry point for all image-based AI analysis | QC, Color Lab |
+| `ScanningOverlay` | Blue sweep animation on uploaded image during AI processing | QC, Color Lab |
+| `StatusCard` | Summary result card (PASS/FAIL/WARNING) at top of result panels | All modules |
+| `DefectBoundingBox` | Overlay on images showing AI-detected defects with type + confidence | QC |
+| `ColorSwatchPanel` | Color swatch display with LAB values and per-zone breakdown | Color Lab |
+
+**Phase 2 — Simulation & Prediction (Sprint 2–3):**
+
+| Component | Purpose | Used In |
+|---|---|---|
+| `ParametricSliderGroup` | Grouped parameter tuning controls with live preview (debounced 300ms) | Color Lab Simulate |
+| `ConfidenceGauge` | Arc gauge (0-100%) for AI prediction confidence | Color Lab, Delay Predictor |
+| `DeltaEAnnotation` | Per-zone Delta E comparison values with PASS/FAIL status | Color Lab |
+| `ComparisonLayout` | Side-by-side panels for predicted vs actual, or scenario A vs B | Color Lab Validate, Delay Predictor |
+| `RiskFactorCard` | Individual risk factor with weighted impact + actionable suggestion | Delay Predictor |
+
+**Phase 3 — Dashboard & Management (Sprint 3–4):**
+
+| Component | Purpose | Used In |
+|---|---|---|
+| `MetricCard` | Dashboard KPI cards with value, trend indicator, sparkline | Dashboard |
+| `LineStatusRow` | Production line summary row with status, efficiency, output | Dashboard |
+| `AlertFeed` | Severity-sorted notification list with acknowledge actions | Dashboard, Sidebar |
+| `PendingValidationQueue` | Simulations awaiting production validation with reminder status | Color Lab |
+
+### UX Interaction Mechanics
+
+**Mechanic 1 — Image Upload → AI Analysis:**
+- Upload accepted → image displays instantly (optimistic)
+- Scanning overlay sweeps across image (1–3 seconds)
+- Results appear progressively (bounding boxes, zone annotations)
+- StatusCard summarizes at top of right panel
+
+**Mechanic 2 — Formula Simulation (Parametric Tuning):**
+- Sliders adjust recipe variables (indigo concentration, wash duration, enzyme level, temperature)
+- Client-side color approximation updates instantly as sliders move
+- Full backend ML simulation fires after 300ms of slider inactivity (debounced)
+- Confidence gauge visible alongside predicted output
+- "Commit to Batch" creates pending validation record
+
+**Mechanic 3 — Expected vs Actual Validation (Closed Loop):**
+- Entry via pending queue badge on Color Lab sidebar OR reminder notification
+- Side-by-side: LEFT = predicted (dashed border, "SIM" badge), RIGHT = actual upload zone
+- Delta E (CIEDE2000) calculated per zone between predicted and actual
+- Result: VALIDATED (green border + checkmark) or DEVIATION DETECTED (annotations + suggested cause)
+- Validation feeds ML model for continuous improvement
+
+**Mechanic 4 — Delay Prediction What-If:**
+- Parameter form pre-populated with current order details
+- "Predict" triggers XGBoost model → risk level + contributing factors
+- Each risk factor is actionable with suggested adjustment
+- Side-by-side scenario comparison for what-if iterations
+
+### UX Enforcement Guidelines
+
+**All AI Agents MUST:**
+- Use design tokens from the Clean Professional palette — no hardcoded colors
+- Implement triple reinforcement (color + icon + text) on all status indicators
+- Distinguish predicted/simulated data with dashed borders, 60% opacity, and "SIM" badge
+- Use JetBrains Mono for all measured/calculated values
+- Meet 44px minimum touch targets (48px for primary actions)
+- Place custom components in `frontend/src/components/` (shared) or `frontend/src/features/{module}/components/` (module-specific)
+- Follow shadcn/ui variant pattern (cva) for all custom component variants
+- Use verb-first button language ("Generate Formula", not "Formula Generation")
+- Reserve modals for destructive actions only — use optimistic UI + toast + undo for routine actions
+- Use skeleton screens (not spinners) for loading states
+- Implement the consistent module grammar: sidebar → toolbar tabs → two-panel layout
 
 ### Architecture Readiness Assessment
 

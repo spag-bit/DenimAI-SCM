@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denim AI SCM - Design Direction Showcase</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    /* Showcase chrome (not part of the directions) */
+    --chrome-bg: #f8f9fb;
+    --chrome-text: #1a1a2e;
+    --chrome-muted: #6b7280;
+    --chrome-border: #e5e7eb;
+    --chrome-accent: #2563eb;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--chrome-bg);
+    color: var(--chrome-text);
+    line-height: 1.5;
+  }
+
+  /* ===== SHOWCASE NAVIGATION ===== */
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #fff;
+    border-bottom: 1px solid var(--chrome-border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .nav h1 {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--chrome-text);
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--chrome-muted);
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { color: var(--chrome-text); background: #f3f4f6; }
+  .nav-tab.active {
+    color: var(--chrome-accent);
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  .nav-rec {
+    font-size: 10px;
+    background: var(--chrome-accent);
+    color: white;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+
+  /* ===== DIRECTION CONTAINER ===== */
+  .directions { margin-top: 60px; }
+  .direction { display: none; min-height: calc(100vh - 60px); }
+  .direction.active { display: block; }
+
+  /* ===== DIRECTION HEADER ===== */
+  .dir-header {
+    padding: 32px 24px 24px;
+    border-bottom: 1px solid var(--chrome-border);
+    background: #fff;
+  }
+  .dir-header h2 { font-size: 24px; font-weight: 600; margin-bottom: 8px; color: var(--chrome-text); }
+  .dir-header p { color: var(--chrome-muted); font-size: 14px; max-width: 700px; }
+  .dir-traits {
+    display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .trait {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #f9fafb;
+    border: 1px solid var(--chrome-border);
+    color: var(--chrome-muted);
+  }
+  .trait.pro { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
+  .trait.con { color: #d97706; border-color: #fde68a; background: #fffbeb; }
+
+  /* ===== MOCKUP FRAME ===== */
+  .mockup-frame {
+    margin: 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #d1d5db;
+    height: 640px;
+    display: grid;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  /* ===== SHARED MOCKUP ELEMENTS ===== */
+
+  /* -- Sidebar with labels -- */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 20px;
+  }
+  .sidebar-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .sidebar-brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .sidebar-brand-sub {
+    font-size: 11px;
+    opacity: 0.6;
+  }
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 8px;
+    flex: 1;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .sidebar-item-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .sidebar-item-badge {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+  .sidebar-bottom {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    margin-top: auto;
+  }
+
+  /* -- Main area -- */
+  .main-area { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* -- Top bar with breadcrumb and user -- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    height: 48px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .breadcrumb {
+    font-size: 12px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .breadcrumb-sep { font-size: 10px; }
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .notification-bell {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    position: relative;
+  }
+  .notification-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* -- Page header -- */
+  .page-header {
+    padding: 0 24px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .page-title { font-size: 22px; font-weight: 700; }
+  .page-subtitle { font-size: 13px; margin-top: 2px; }
+  .page-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .page-tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .page-tab-icon { font-size: 14px; }
+
+  /* -- Content panels -- */
+  .content-area { display: grid; flex: 1; overflow: hidden; padding: 0 24px 24px; gap: 20px; }
+
+  .panel {
+    border-radius: 12px;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title-icon { font-size: 16px; }
+
+  /* -- Fabric image preview -- */
+  .fabric-preview {
+    width: 100%;
+    border-radius: 8px;
+    aspect-ratio: 16/10;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .fabric-img {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #2c4a7c 0%, #3b5998 30%, #2c4a7c 50%, #345283 70%, #2c4a7c 100%);
+    border-radius: 8px;
+  }
+
+  /* -- Recipe/Result items -- */
+  .result-section {
+    margin-bottom: 16px;
+  }
+  .result-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .result-section-icon { font-size: 14px; }
+  .result-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .result-item-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .result-item-detail {
+    font-size: 12px;
+  }
+
+  /* -- Badges -- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* -- Color swatch -- */
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .swatch-block {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.1);
+    flex-shrink: 0;
+  }
+  .swatch-info { font-size: 12px; }
+  .swatch-label { font-weight: 600; font-size: 13px; }
+
+  /* -- Data values -- */
+  .data-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  /* -- Buttons -- */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  .btn-icon { font-size: 14px; }
+
+  /* -- Zone table -- */
+  .zone-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .zone-table th {
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .zone-table td {
+    padding: 8px 10px;
+  }
+
+  /* -- Gauge -- */
+  .gauge {
+    width: 72px;
+    height: 72px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gauge svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .gauge-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* -- Checkbox -- */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .checkbox {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border-width: 2px;
+    border-style: solid;
+    flex-shrink: 0;
+  }
+
+  /* ===================================================================
+     DIRECTION 1: CLEAN PROFESSIONAL (RECOMMENDED)
+     Matches the reference screenshot closely. Dark navy sidebar with
+     text labels, white content area, blue primary, orange data values.
+     =================================================================== */
+  #dir1 .mockup-frame {
+    grid-template-columns: 200px 1fr;
+    background: #f5f6f8;
+  }
+  #dir1 .sidebar {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  #dir1 .sidebar-brand-icon {
+    background: #2563eb;
+    color: white;
+  }
+  #dir1 .sidebar-brand-name { color: #f8fafc; }
+  #dir1 .sidebar-brand-sub { color: #94a3b8; }
+  #dir1 .sidebar-item { color: #94a3b8; }
+  #dir1 .sidebar-item:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+  #dir1 .sidebar-item.active {
+    color: #fff;
+    background: #2563eb;
+  }
+  #dir1 .sidebar-item-badge {
+    background: #ef4444;
+    color: white;
+  }
+  #dir1 .sidebar-bottom { border-top-color: rgba(255,255,255,0.08); }
+  #dir1 .main-area { background: #f5f6f8; }
+  #dir1 .topbar { background: #fff; border-bottom: 1px solid #e5e7eb; }
+  #dir1 .breadcrumb { color: #6b7280; }
+  #dir1 .breadcrumb-active { color: #111827; font-weight: 500; }
+  #dir1 .notification-bell { color: #6b7280; }
+  #dir1 .notification-bell:hover { background: #f3f4f6; }
+  #dir1 .notification-dot { background: #ef4444; }
+  #dir1 .user-avatar { background: #2563eb; color: white; }
+  #dir1 .page-title { color: #111827; }
+  #dir1 .page-subtitle { color: #6b7280; }
+  #dir1 .page-tab { color: #6b7280; background: transparent; border: 1px solid transparent; }
+  #dir1 .page-tab:hover { color: #374151; background: #f3f4f6; }
+  #dir1 .page-tab.active { color: #fff; background: #2563eb; border-color: #2563eb; }
+  #dir1 .content-area { grid-template-columns: 1fr 1fr; }
+  #dir1 .panel { background: #fff; border: 1px solid #e5e7eb; }
+  #dir1 .panel-title { color: #111827; }
+  #dir1 .result-section-title { color: #6b7280; }
+  #dir1 .result-item { background: #f9fafb; border: 1px solid #f3f4f6; }
+  #dir1 .result-item-header { color: #111827; }
+  #dir1 .result-item-detail { color: #6b7280; }
+  #dir1 .badge-high { color: #dc2626; background: #fef2f2; }
+  #dir1 .badge-medium { color: #ea580c; background: #fff7ed; }
+  #dir1 .data-accent { color: #ea580c; }
+  #dir1 .btn-primary { background: #2563eb; color: white; }
+  #dir1 .btn-primary:hover { background: #1d4ed8; }
+  #dir1 .btn-secondary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; }
+  #dir1 .checkbox { border-color: #d1d5db; background: white; }
+  #dir1 .zone-table th { color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+  #dir1 .zone-table td { border-bottom: 1px solid #f3f4f6; color: #374151; }
+
+  /* ===================================================================
+     DIRECTION 2: SOFT NEUTRAL
+     Warmer gray tones, softer shadows, slightly rounded everything.
+     Same professional layout but feels gentler and more approachable.
+     =================================================================== */
+  #dir2 .mockup-frame {
+    grid-template-columns: 200px 1fr;
+    background: #f8f7f4;
+  }
+  #dir2 .sidebar {
+    background: #1c1917;
+    color: #e7e5e4;
+  }
+  #dir2 .sidebar-brand-icon {
+    background: #0284c7;
+    color: white;
+  }
+  #dir2 .sidebar-brand-name { color: #fafaf9; }
+  #dir2 .sidebar-brand-sub { color: #a8a29e; }
+  #dir2 .sidebar-item { color: #a8a29e; }
+  #dir2 .sidebar-item:hover { color: #e7e5e4; background: rgba(255,255,255,0.06); }
+  #dir2 .sidebar-item.active {
+    color: #fff;
+    background: #0284c7;
+  }
+  #dir2 .sidebar-item-badge { background: #ef4444; color: white; }
+  #dir2 .sidebar-bottom { border-top-color: rgba(255,255,255,0.08); }
+  #dir2 .main-area { background: #f8f7f4; }
+  #dir2 .topbar { background: #fafaf9; border-bottom: 1px solid #e7e5e4; }
+  #dir2 .breadcrumb { color: #78716c; }
+  #dir2 .breadcrumb-active { color: #1c1917; font-weight: 500; }
+  #dir2 .notification-bell { color: #78716c; }
+  #dir2 .notification-dot { background: #ef4444; }
+  #dir2 .user-avatar { background: #0284c7; color: white; }
+  #dir2 .page-title { color: #1c1917; }
+  #dir2 .page-subtitle { color: #78716c; }
+  #dir2 .page-tab { color: #78716c; background: transparent; border: 1px solid transparent; }
+  #dir2 .page-tab:hover { color: #44403c; background: #f5f5f4; }
+  #dir2 .page-tab.active { color: #fff; background: #0284c7; border-color: #0284c7; }
+  #dir2 .content-area { grid-template-columns: 1fr 1fr; }
+  #dir2 .panel { background: #fafaf9; border: 1px solid #e7e5e4; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  #dir2 .panel-title { color: #1c1917; }
+  #dir2 .result-section-title { color: #78716c; }
+  #dir2 .result-item { background: #f5f5f4; border: 1px solid #e7e5e4; }
+  #dir2 .result-item-header { color: #1c1917; }
+  #dir2 .result-item-detail { color: #78716c; }
+  #dir2 .badge-high { color: #dc2626; background: #fef2f2; }
+  #dir2 .badge-medium { color: #d97706; background: #fffbeb; }
+  #dir2 .data-accent { color: #0284c7; }
+  #dir2 .btn-primary { background: #0284c7; color: white; }
+  #dir2 .btn-secondary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; }
+  #dir2 .checkbox { border-color: #d6d3d1; background: white; }
+  #dir2 .zone-table th { color: #78716c; border-bottom: 1px solid #e7e5e4; }
+  #dir2 .zone-table td { border-bottom: 1px solid #f5f5f4; color: #44403c; }
+
+  /* ===================================================================
+     DIRECTION 3: DARK PROFESSIONAL
+     Dark mode done right for work -- no neon, no glow. Charcoal/slate
+     colors, muted status indicators, high contrast text on dark.
+     =================================================================== */
+  #dir3 .mockup-frame {
+    grid-template-columns: 200px 1fr;
+    background: #111827;
+  }
+  #dir3 .sidebar {
+    background: #030712;
+    color: #d1d5db;
+  }
+  #dir3 .sidebar-brand-icon {
+    background: #3b82f6;
+    color: white;
+  }
+  #dir3 .sidebar-brand-name { color: #f9fafb; }
+  #dir3 .sidebar-brand-sub { color: #6b7280; }
+  #dir3 .sidebar-item { color: #9ca3af; }
+  #dir3 .sidebar-item:hover { color: #e5e7eb; background: rgba(255,255,255,0.05); }
+  #dir3 .sidebar-item.active {
+    color: #fff;
+    background: #3b82f6;
+  }
+  #dir3 .sidebar-item-badge { background: #ef4444; color: white; }
+  #dir3 .sidebar-bottom { border-top-color: rgba(255,255,255,0.06); }
+  #dir3 .main-area { background: #111827; }
+  #dir3 .topbar { background: #1f2937; border-bottom: 1px solid #374151; }
+  #dir3 .breadcrumb { color: #9ca3af; }
+  #dir3 .breadcrumb-active { color: #f3f4f6; font-weight: 500; }
+  #dir3 .notification-bell { color: #9ca3af; }
+  #dir3 .notification-dot { background: #ef4444; }
+  #dir3 .user-avatar { background: #3b82f6; color: white; }
+  #dir3 .page-title { color: #f3f4f6; }
+  #dir3 .page-subtitle { color: #9ca3af; }
+  #dir3 .page-tab { color: #9ca3af; background: transparent; border: 1px solid transparent; }
+  #dir3 .page-tab:hover { color: #e5e7eb; background: #1f2937; }
+  #dir3 .page-tab.active { color: #fff; background: #3b82f6; border-color: #3b82f6; }
+  #dir3 .content-area { grid-template-columns: 1fr 1fr; }
+  #dir3 .panel { background: #1f2937; border: 1px solid #374151; }
+  #dir3 .panel-title { color: #f3f4f6; }
+  #dir3 .result-section-title { color: #9ca3af; }
+  #dir3 .result-item { background: #111827; border: 1px solid #374151; }
+  #dir3 .result-item-header { color: #f3f4f6; }
+  #dir3 .result-item-detail { color: #9ca3af; }
+  #dir3 .badge-high { color: #fca5a5; background: rgba(239,68,68,0.15); }
+  #dir3 .badge-medium { color: #fdba74; background: rgba(234,88,12,0.15); }
+  #dir3 .data-accent { color: #60a5fa; }
+  #dir3 .btn-primary { background: #3b82f6; color: white; }
+  #dir3 .btn-secondary { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+  #dir3 .checkbox { border-color: #4b5563; background: #1f2937; }
+  #dir3 .zone-table th { color: #9ca3af; border-bottom: 1px solid #374151; }
+  #dir3 .zone-table td { border-bottom: 1px solid #1f2937; color: #d1d5db; }
+
+  /* ===================================================================
+     DIRECTION 4: COMPACT DATA-DENSE
+     Same clean professional aesthetic but tighter spacing. Smaller fonts,
+     narrower sidebar, shorter rows. For Amara/Nadia who need data density.
+     =================================================================== */
+  #dir4 .mockup-frame {
+    grid-template-columns: 170px 1fr;
+    background: #f5f6f8;
+  }
+  #dir4 .sidebar {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  #dir4 .sidebar-brand { padding: 10px 12px 14px; }
+  #dir4 .sidebar-brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    background: #2563eb;
+    color: white;
+  }
+  #dir4 .sidebar-brand-name { font-size: 12px; color: #f8fafc; }
+  #dir4 .sidebar-brand-sub { font-size: 10px; color: #94a3b8; }
+  #dir4 .sidebar-nav { padding: 0 6px; gap: 1px; }
+  #dir4 .sidebar-item { color: #94a3b8; padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+  #dir4 .sidebar-item:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+  #dir4 .sidebar-item.active { color: #fff; background: #2563eb; }
+  #dir4 .sidebar-item-icon { font-size: 14px; }
+  #dir4 .sidebar-item-badge { background: #ef4444; color: white; font-size: 9px; padding: 0 5px; }
+  #dir4 .sidebar-bottom { border-top-color: rgba(255,255,255,0.08); padding: 6px; }
+  #dir4 .main-area { background: #f5f6f8; }
+  #dir4 .topbar { background: #fff; border-bottom: 1px solid #e5e7eb; height: 40px; padding: 0 16px; }
+  #dir4 .breadcrumb { color: #6b7280; font-size: 11px; }
+  #dir4 .breadcrumb-active { color: #111827; font-weight: 500; }
+  #dir4 .notification-bell { color: #6b7280; width: 28px; height: 28px; font-size: 14px; }
+  #dir4 .notification-dot { background: #ef4444; width: 6px; height: 6px; }
+  #dir4 .user-avatar { background: #2563eb; color: white; width: 28px; height: 28px; font-size: 10px; }
+  #dir4 .page-header { padding: 0 16px 10px; }
+  #dir4 .page-title { color: #111827; font-size: 18px; }
+  #dir4 .page-subtitle { color: #6b7280; font-size: 11px; }
+  #dir4 .page-tab { color: #6b7280; background: transparent; border: 1px solid transparent; font-size: 11px; padding: 5px 12px; }
+  #dir4 .page-tab.active { color: #fff; background: #2563eb; border-color: #2563eb; }
+  #dir4 .content-area { grid-template-columns: 1fr 1fr; padding: 0 16px 16px; gap: 12px; }
+  #dir4 .panel { background: #fff; border: 1px solid #e5e7eb; padding: 14px; border-radius: 8px; }
+  #dir4 .panel-title { color: #111827; font-size: 12px; margin-bottom: 10px; }
+  #dir4 .result-section-title { color: #6b7280; font-size: 10px; margin-bottom: 6px; }
+  #dir4 .result-item { background: #f9fafb; border: 1px solid #f3f4f6; padding: 7px 10px; margin-bottom: 3px; border-radius: 6px; }
+  #dir4 .result-item-header { color: #111827; font-size: 12px; }
+  #dir4 .result-item-detail { color: #6b7280; font-size: 11px; }
+  #dir4 .badge-high { color: #dc2626; background: #fef2f2; font-size: 10px; padding: 1px 6px; }
+  #dir4 .badge-medium { color: #ea580c; background: #fff7ed; font-size: 10px; padding: 1px 6px; }
+  #dir4 .data-accent { color: #ea580c; }
+  #dir4 .btn-primary { background: #2563eb; color: white; padding: 8px 16px; font-size: 12px; }
+  #dir4 .btn-secondary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; padding: 8px 16px; font-size: 12px; }
+  #dir4 .checkbox { border-color: #d1d5db; background: white; width: 14px; height: 14px; }
+  #dir4 .zone-table { font-size: 11px; }
+  #dir4 .zone-table th { color: #6b7280; border-bottom: 1px solid #e5e7eb; padding: 5px 8px; font-size: 10px; }
+  #dir4 .zone-table td { border-bottom: 1px solid #f3f4f6; color: #374151; padding: 5px 8px; }
+
+  /* ===================================================================
+     DIRECTION 5: FACTORY-FRIENDLY
+     Larger everything. Bigger fonts, wider touch targets, bolder status
+     colors. For Fatima (QC) and David (supervisor) on factory floor.
+     =================================================================== */
+  #dir5 .mockup-frame {
+    grid-template-columns: 220px 1fr;
+    background: #f5f6f8;
+  }
+  #dir5 .sidebar {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  #dir5 .sidebar-brand { padding: 20px 16px 24px; }
+  #dir5 .sidebar-brand-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+  }
+  #dir5 .sidebar-brand-name { font-size: 16px; color: #f8fafc; }
+  #dir5 .sidebar-brand-sub { font-size: 12px; color: #94a3b8; }
+  #dir5 .sidebar-nav { padding: 0 10px; gap: 4px; }
+  #dir5 .sidebar-item { color: #94a3b8; padding: 12px 14px; font-size: 15px; border-radius: 10px; }
+  #dir5 .sidebar-item:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+  #dir5 .sidebar-item.active { color: #fff; background: #2563eb; }
+  #dir5 .sidebar-item-icon { font-size: 20px; width: 24px; }
+  #dir5 .sidebar-item-badge { background: #ef4444; color: white; font-size: 12px; padding: 2px 8px; }
+  #dir5 .sidebar-bottom { border-top-color: rgba(255,255,255,0.08); padding: 10px; }
+  #dir5 .main-area { background: #f5f6f8; }
+  #dir5 .topbar { background: #fff; border-bottom: 1px solid #e5e7eb; height: 56px; padding: 0 28px; }
+  #dir5 .breadcrumb { color: #6b7280; font-size: 14px; }
+  #dir5 .breadcrumb-active { color: #111827; font-weight: 500; }
+  #dir5 .notification-bell { color: #6b7280; width: 40px; height: 40px; font-size: 20px; }
+  #dir5 .notification-dot { background: #ef4444; width: 10px; height: 10px; }
+  #dir5 .user-avatar { background: #2563eb; color: white; width: 40px; height: 40px; font-size: 14px; }
+  #dir5 .page-header { padding: 0 28px 20px; }
+  #dir5 .page-title { color: #111827; font-size: 26px; }
+  #dir5 .page-subtitle { color: #6b7280; font-size: 15px; }
+  #dir5 .page-tab { color: #6b7280; background: transparent; border: 1px solid transparent; font-size: 15px; padding: 10px 20px; font-weight: 600; }
+  #dir5 .page-tab.active { color: #fff; background: #2563eb; border-color: #2563eb; border-radius: 10px; }
+  #dir5 .content-area { grid-template-columns: 1fr 1fr; padding: 0 28px 28px; gap: 24px; }
+  #dir5 .panel { background: #fff; border: 1px solid #e5e7eb; padding: 24px; border-radius: 14px; }
+  #dir5 .panel-title { color: #111827; font-size: 16px; margin-bottom: 20px; }
+  #dir5 .result-section-title { color: #6b7280; font-size: 13px; margin-bottom: 10px; }
+  #dir5 .result-item { background: #f9fafb; border: 1px solid #f3f4f6; padding: 14px 16px; margin-bottom: 6px; border-radius: 10px; }
+  #dir5 .result-item-header { color: #111827; font-size: 15px; }
+  #dir5 .result-item-detail { color: #6b7280; font-size: 13px; }
+  #dir5 .badge-high { color: #dc2626; background: #fef2f2; font-size: 13px; padding: 4px 10px; border-radius: 6px; }
+  #dir5 .badge-medium { color: #ea580c; background: #fff7ed; font-size: 13px; padding: 4px 10px; border-radius: 6px; }
+  #dir5 .data-accent { color: #ea580c; }
+  #dir5 .btn-primary { background: #2563eb; color: white; padding: 14px 24px; font-size: 15px; border-radius: 10px; }
+  #dir5 .btn-secondary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; padding: 14px 24px; font-size: 15px; border-radius: 10px; }
+  #dir5 .checkbox { border-color: #d1d5db; background: white; width: 20px; height: 20px; border-radius: 5px; }
+  #dir5 .zone-table { font-size: 14px; }
+  #dir5 .zone-table th { color: #6b7280; border-bottom: 2px solid #e5e7eb; padding: 10px 12px; }
+  #dir5 .zone-table td { border-bottom: 1px solid #f3f4f6; color: #374151; padding: 10px 12px; }
+
+  /* ===================================================================
+     DIRECTION 6: BLUE TINT
+     Professional blue-tinted light theme. Sidebar uses a softer
+     dark blue, content area has a very subtle blue tint. Clean and modern.
+     =================================================================== */
+  #dir6 .mockup-frame {
+    grid-template-columns: 200px 1fr;
+    background: #f0f4f8;
+  }
+  #dir6 .sidebar {
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+  #dir6 .sidebar-brand-icon {
+    background: #3b82f6;
+    color: white;
+  }
+  #dir6 .sidebar-brand-name { color: #f1f5f9; }
+  #dir6 .sidebar-brand-sub { color: #64748b; }
+  #dir6 .sidebar-item { color: #94a3b8; }
+  #dir6 .sidebar-item:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+  #dir6 .sidebar-item.active {
+    color: #fff;
+    background: #3b82f6;
+  }
+  #dir6 .sidebar-item-badge { background: #ef4444; color: white; }
+  #dir6 .sidebar-bottom { border-top-color: rgba(255,255,255,0.08); }
+  #dir6 .main-area { background: #f0f4f8; }
+  #dir6 .topbar { background: #fff; border-bottom: 1px solid #dbe4ef; }
+  #dir6 .breadcrumb { color: #64748b; }
+  #dir6 .breadcrumb-active { color: #0f172a; font-weight: 500; }
+  #dir6 .notification-bell { color: #64748b; }
+  #dir6 .notification-dot { background: #ef4444; }
+  #dir6 .user-avatar { background: #3b82f6; color: white; }
+  #dir6 .page-title { color: #0f172a; }
+  #dir6 .page-subtitle { color: #64748b; }
+  #dir6 .page-tab { color: #64748b; background: transparent; border: 1px solid transparent; }
+  #dir6 .page-tab:hover { color: #334155; background: #e2e8f0; }
+  #dir6 .page-tab.active { color: #fff; background: #3b82f6; border-color: #3b82f6; }
+  #dir6 .content-area { grid-template-columns: 1fr 1fr; }
+  #dir6 .panel { background: #fff; border: 1px solid #dbe4ef; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  #dir6 .panel-title { color: #0f172a; }
+  #dir6 .result-section-title { color: #64748b; }
+  #dir6 .result-item { background: #f8fafc; border: 1px solid #e2e8f0; }
+  #dir6 .result-item-header { color: #0f172a; }
+  #dir6 .result-item-detail { color: #64748b; }
+  #dir6 .badge-high { color: #dc2626; background: #fef2f2; }
+  #dir6 .badge-medium { color: #ea580c; background: #fff7ed; }
+  #dir6 .data-accent { color: #3b82f6; }
+  #dir6 .btn-primary { background: #3b82f6; color: white; }
+  #dir6 .btn-secondary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; }
+  #dir6 .checkbox { border-color: #cbd5e1; background: white; }
+  #dir6 .zone-table th { color: #64748b; border-bottom: 1px solid #e2e8f0; }
+  #dir6 .zone-table td { border-bottom: 1px solid #f1f5f9; color: #334155; }
+
+  /* ===== COMPARISON SECTION ===== */
+  .comparison {
+    padding: 32px 24px;
+    border-top: 1px solid var(--chrome-border);
+    background: #fff;
+  }
+  .comparison h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--chrome-text);
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .compare-card {
+    background: #f9fafb;
+    border: 1px solid var(--chrome-border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .compare-card h4 { font-size: 14px; margin-bottom: 8px; color: var(--chrome-text); }
+  .compare-card p { font-size: 12px; color: var(--chrome-muted); }
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 2px 0;
+  }
+  .score-row .label { color: var(--chrome-muted); }
+  .score-good { color: #059669; font-weight: 600; }
+  .score-ok { color: #d97706; font-weight: 600; }
+  .score-rec { color: #2563eb; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .compare-grid { grid-template-columns: 1fr 1fr; }
+    .nav-tabs { overflow-x: auto; }
+  }
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .nav { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Showcase Navigation -->
+<div class="nav">
+  <h1>Design Directions</h1>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showDir(1)">1. Clean Pro<span class="nav-rec">REC</span></div>
+    <div class="nav-tab" onclick="showDir(2)">2. Soft Neutral</div>
+    <div class="nav-tab" onclick="showDir(3)">3. Dark Pro</div>
+    <div class="nav-tab" onclick="showDir(4)">4. Compact Dense</div>
+    <div class="nav-tab" onclick="showDir(5)">5. Factory-Friendly</div>
+    <div class="nav-tab" onclick="showDir(6)">6. Blue Tint</div>
+  </div>
+</div>
+
+<div class="directions">
+
+<!-- ============================================================
+     DIRECTION 1: CLEAN PROFESSIONAL (RECOMMENDED)
+     ============================================================ -->
+<div id="dir1" class="direction active">
+  <div class="dir-header">
+    <h2>Direction 1: Clean Professional <span style="color:#2563eb;font-size:14px;font-weight:500">(Recommended)</span></h2>
+    <p>Matches your reference design. Dark navy sidebar with labeled navigation, crisp white content area, blue primary actions, orange data accents. Professional SaaS aesthetic optimized for all-day use.</p>
+    <div class="dir-traits">
+      <span class="trait pro">+ Best overall balance</span>
+      <span class="trait pro">+ Excellent readability</span>
+      <span class="trait pro">+ Industry-standard patterns</span>
+      <span class="trait pro">+ Strong data hierarchy</span>
+      <span class="trait con">- Common aesthetic (less distinctive)</span>
+    </div>
+  </div>
+  <div class="mockup-frame">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">D</div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">Denim AI</span>
+          <span class="sidebar-brand-sub">Supply Chain Manager</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F4CA;</span> Dashboard</div>
+        <div class="sidebar-item active"><span class="sidebar-item-icon">&#x1F3A8;</span> Color Lab</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2714;</span> Quality Control <span class="sidebar-item-badge">3</span></div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3ED;</span> Production Line</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x23F1;</span> Delay Predictor</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F464;</span> Profile</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2699;</span> Settings</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="breadcrumb-sep">&#x203A;</span>
+          <span class="breadcrumb-active">Production Overview</span>
+        </div>
+        <div class="topbar-right">
+          <div class="notification-bell">&#x1F514;<div class="notification-dot"></div></div>
+          <div class="user-avatar">JD</div>
+        </div>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Color Lab</div>
+          <div class="page-subtitle">AI-powered color matching, recipe generation, and formula simulation</div>
+        </div>
+        <div class="page-tabs">
+          <div class="page-tab"><span class="page-tab-icon">&#x25CB;</span> Analyze</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x2714;</span> Compare</div>
+          <div class="page-tab active"><span class="page-tab-icon">&#x2B21;</span> Formula</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x25B6;</span> Simulate</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">&#x2B21;</span> Target Sample</div>
+          <div class="fabric-preview">
+            <div class="fabric-img"></div>
+          </div>
+          <div class="checkbox-row">
+            <div class="checkbox"></div>
+            <span>Vintage/Distressed Look</span>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary"><span class="btn-icon">&#x2699;</span> Generate Formula</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Generated Recipe</div>
+          <div class="swatch-row">
+            <span class="swatch-label">Target Base:</span>
+            <div class="swatch-block" style="background:#3a4a5c"></div>
+            <span class="swatch-info data-value" style="font-size:11px">L:15.5 a:2.8 b:-20.8</span>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title"><span class="result-section-icon">&#x1F4E6;</span> Dry Processes</div>
+            <div class="result-item">
+              <div class="result-item-header">Whisker <span class="badge badge-high">(High)</span></div>
+              <div class="result-item-detail">High contrast detected (36.4), adding whisker effect</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-header">Pp Spray <span class="badge badge-medium">(Medium)</span></div>
+              <div class="result-item-detail">PP spray to enhance contrast zones</div>
+            </div>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title"><span class="result-section-icon">&#x1F4A7;</span> Wet Processes</div>
+            <div class="result-item">
+              <div class="result-item-header">Desizing <span class="data-accent data-value">20min @ 60&#xB0;C</span></div>
+              <div class="result-item-detail">Standard desizing to remove starch</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-header">Abrasion <span class="data-accent data-value">10min @ 50&#xB0;C</span></div>
+              <div class="result-item-detail">Enzyme wash calibrated for target L=15.5</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-header">Softening <span class="data-accent data-value">15min @ 40&#xB0;C</span></div>
+              <div class="result-item-detail">Final softening treatment</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary"><span class="btn-icon">&#x25B6;</span> Simulate This Formula</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DIRECTION 2: SOFT NEUTRAL
+     ============================================================ -->
+<div id="dir2" class="direction">
+  <div class="dir-header">
+    <h2>Direction 2: Soft Neutral</h2>
+    <p>Warmer stone/gray tones instead of cool blue-grays. Softer visual weight, slightly warmer backgrounds. Same professional layout but feels more textile/craft-industry appropriate and less tech-startup.</p>
+    <div class="dir-traits">
+      <span class="trait pro">+ Warmer, more approachable</span>
+      <span class="trait pro">+ Fits textile industry feel</span>
+      <span class="trait pro">+ Excellent readability</span>
+      <span class="trait con">- Slightly less corporate authority</span>
+      <span class="trait con">- May feel less modern to tech users</span>
+    </div>
+  </div>
+  <div class="mockup-frame">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">D</div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">Denim AI</span>
+          <span class="sidebar-brand-sub">Supply Chain Manager</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F4CA;</span> Dashboard</div>
+        <div class="sidebar-item active"><span class="sidebar-item-icon">&#x1F3A8;</span> Color Lab</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2714;</span> Quality Control <span class="sidebar-item-badge">3</span></div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3ED;</span> Production Line</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x23F1;</span> Delay Predictor</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F464;</span> Profile</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2699;</span> Settings</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="breadcrumb-sep">&#x203A;</span>
+          <span class="breadcrumb-active">Production Overview</span>
+        </div>
+        <div class="topbar-right">
+          <div class="notification-bell">&#x1F514;<div class="notification-dot"></div></div>
+          <div class="user-avatar">JD</div>
+        </div>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Color Lab</div>
+          <div class="page-subtitle">AI-powered color matching, recipe generation, and formula simulation</div>
+        </div>
+        <div class="page-tabs">
+          <div class="page-tab"><span class="page-tab-icon">&#x25CB;</span> Analyze</div>
+          <div class="page-tab active"><span class="page-tab-icon">&#x2714;</span> Compare</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x2B21;</span> Formula</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x25B6;</span> Simulate</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">&#x1F3A8;</span> Shade Comparison</div>
+          <div class="fabric-preview">
+            <div class="fabric-img"></div>
+          </div>
+          <div class="swatch-row" style="margin-top:12px">
+            <div class="swatch-block" style="background:#2a4a6b"></div>
+            <div class="swatch-info">
+              <div class="swatch-label">Production Sample</div>
+              <div class="data-value" style="font-size:11px">L:28.4 a:-2.1 b:-14.7</div>
+            </div>
+          </div>
+          <div class="swatch-row">
+            <div class="swatch-block" style="background:#2e5280"></div>
+            <div class="swatch-info">
+              <div class="swatch-label">Master Reference</div>
+              <div class="data-value" style="font-size:11px">L:27.1 a:-1.9 b:-15.1</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Comparison Results</div>
+          <div class="result-item" style="margin-bottom:12px">
+            <div class="result-item-header">
+              Overall Delta E: <span class="data-accent data-value" style="font-size:16px;margin-left:8px">1.2</span>
+              <span class="badge" style="color:#059669;background:#ecfdf5;margin-left:8px">&#x2713; PASS</span>
+            </div>
+          </div>
+          <table class="zone-table">
+            <tr><th>Zone</th><th>Delta E</th><th>L*</th><th>a*</th><th>b*</th><th>Status</th></tr>
+            <tr>
+              <td>Zone 1 (Center)</td>
+              <td class="data-value">0.8</td>
+              <td class="data-value">28.4</td>
+              <td class="data-value">-2.1</td>
+              <td class="data-value">-14.7</td>
+              <td><span class="badge" style="color:#059669;background:#ecfdf5">&#x2713; PASS</span></td>
+            </tr>
+            <tr>
+              <td>Zone 2 (Edge L)</td>
+              <td class="data-value">1.4</td>
+              <td class="data-value">27.9</td>
+              <td class="data-value">-1.8</td>
+              <td class="data-value">-15.2</td>
+              <td><span class="badge" style="color:#059669;background:#ecfdf5">&#x2713; PASS</span></td>
+            </tr>
+            <tr>
+              <td>Zone 3 (Edge R)</td>
+              <td class="data-value">1.6</td>
+              <td class="data-value">28.1</td>
+              <td class="data-value">-2.3</td>
+              <td class="data-value">-14.1</td>
+              <td><span class="badge" style="color:#059669;background:#ecfdf5">&#x2713; PASS</span></td>
+            </tr>
+            <tr>
+              <td>Zone 4 (Selvedge)</td>
+              <td class="data-value">0.9</td>
+              <td class="data-value">28.6</td>
+              <td class="data-value">-2.0</td>
+              <td class="data-value">-14.5</td>
+              <td><span class="badge" style="color:#059669;background:#ecfdf5">&#x2713; PASS</span></td>
+            </tr>
+          </table>
+          <div style="margin-top:16px">
+            <div class="result-item">
+              <div class="result-item-header">Confidence: <span class="data-accent data-value" style="margin-left:4px">92%</span></div>
+              <div class="result-item-detail">Based on 47 validated comparisons</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DIRECTION 3: DARK PROFESSIONAL
+     ============================================================ -->
+<div id="dir3" class="direction">
+  <div class="dir-header">
+    <h2>Direction 3: Dark Professional</h2>
+    <p>Dark mode done right for work applications. Charcoal/slate tones, no neon glow, no glassmorphism. Muted but readable status colors. Good for low-light environments and reduced eye strain during long shifts.</p>
+    <div class="dir-traits">
+      <span class="trait pro">+ Reduced eye strain for long sessions</span>
+      <span class="trait pro">+ Professional dark aesthetic</span>
+      <span class="trait pro">+ Good for low-light factory offices</span>
+      <span class="trait con">- Harder to read in bright sunlight/factory floor</span>
+      <span class="trait con">- Requires careful contrast management</span>
+    </div>
+  </div>
+  <div class="mockup-frame">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">D</div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">Denim AI</span>
+          <span class="sidebar-brand-sub">Supply Chain Manager</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F4CA;</span> Dashboard</div>
+        <div class="sidebar-item active"><span class="sidebar-item-icon">&#x1F3A8;</span> Color Lab</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2714;</span> Quality Control <span class="sidebar-item-badge">3</span></div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3ED;</span> Production Line</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x23F1;</span> Delay Predictor</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F464;</span> Profile</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2699;</span> Settings</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="breadcrumb-sep">&#x203A;</span>
+          <span class="breadcrumb-active">Production Overview</span>
+        </div>
+        <div class="topbar-right">
+          <div class="notification-bell">&#x1F514;<div class="notification-dot"></div></div>
+          <div class="user-avatar">JD</div>
+        </div>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Color Lab</div>
+          <div class="page-subtitle">AI-powered color matching, recipe generation, and formula simulation</div>
+        </div>
+        <div class="page-tabs">
+          <div class="page-tab"><span class="page-tab-icon">&#x25CB;</span> Analyze</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x2714;</span> Compare</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x2B21;</span> Formula</div>
+          <div class="page-tab active"><span class="page-tab-icon">&#x25B6;</span> Simulate</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">&#x2699;</span> Parametric Tuner</div>
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px">
+              <span style="color:#9ca3af">Indigo Conc.</span>
+              <span class="data-value data-accent">72%</span>
+            </div>
+            <div style="height:6px;border-radius:3px;background:#374151">
+              <div style="width:72%;height:100%;border-radius:3px;background:#3b82f6"></div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px">
+              <span style="color:#9ca3af">Wash Duration</span>
+              <span class="data-value data-accent">45m</span>
+            </div>
+            <div style="height:6px;border-radius:3px;background:#374151">
+              <div style="width:45%;height:100%;border-radius:3px;background:#3b82f6"></div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px">
+              <span style="color:#9ca3af">Enzyme Level</span>
+              <span class="data-value data-accent">30%</span>
+            </div>
+            <div style="height:6px;border-radius:3px;background:#374151">
+              <div style="width:30%;height:100%;border-radius:3px;background:#3b82f6"></div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px">
+              <span style="color:#9ca3af">Temperature</span>
+              <span class="data-value data-accent">60&#xB0;C</span>
+            </div>
+            <div style="height:6px;border-radius:3px;background:#374151">
+              <div style="width:60%;height:100%;border-radius:3px;background:#3b82f6"></div>
+            </div>
+          </div>
+          <div style="margin-top:20px">
+            <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Predicted Output</div>
+            <div style="height:48px;border-radius:8px;background:#2d4e72;border:2px dashed #4b5563;display:flex;align-items:center;justify-content:center">
+              <span class="badge" style="color:#93c5fd;background:rgba(59,130,246,0.15);border:1px dashed rgba(59,130,246,0.3);font-size:10px">SIM</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Simulation Result <span class="badge" style="color:#93c5fd;background:rgba(59,130,246,0.15);margin-left:8px">Predicted</span></div>
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+            <div class="gauge">
+              <svg width="72" height="72" viewBox="0 0 72 72">
+                <circle cx="36" cy="36" r="30" fill="none" stroke="#374151" stroke-width="5"/>
+                <circle cx="36" cy="36" r="30" fill="none" stroke="#3b82f6" stroke-width="5"
+                  stroke-dasharray="188.5" stroke-dashoffset="15.1" stroke-linecap="round"/>
+              </svg>
+              <span class="gauge-label data-accent">92%</span>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#f3f4f6">Prediction Confidence</div>
+              <div style="font-size:11px;color:#9ca3af;margin-top:2px">Based on 47 validated simulations</div>
+            </div>
+          </div>
+          <table class="zone-table">
+            <tr><th>Zone</th><th>Predicted &#x394;E</th><th>Status</th></tr>
+            <tr>
+              <td>Zone 1 (Center)</td>
+              <td class="data-value">0.9</td>
+              <td><span class="badge" style="color:#6ee7b7;background:rgba(5,150,105,0.15)">&#x2713; PASS</span></td>
+            </tr>
+            <tr>
+              <td>Zone 2 (Edge L)</td>
+              <td class="data-value">1.2</td>
+              <td><span class="badge" style="color:#6ee7b7;background:rgba(5,150,105,0.15)">&#x2713; PASS</span></td>
+            </tr>
+            <tr>
+              <td>Zone 3 (Edge R)</td>
+              <td class="data-value">1.5</td>
+              <td><span class="badge" style="color:#6ee7b7;background:rgba(5,150,105,0.15)">&#x2713; PASS</span></td>
+            </tr>
+            <tr>
+              <td>Zone 4 (Selvedge)</td>
+              <td class="data-value">0.7</td>
+              <td><span class="badge" style="color:#6ee7b7;background:rgba(5,150,105,0.15)">&#x2713; PASS</span></td>
+            </tr>
+          </table>
+          <div style="margin-top:16px;display:flex;gap:8px">
+            <button class="btn btn-primary" style="flex:1">&#x25B6; Commit to Batch</button>
+            <button class="btn" style="flex:0;padding:10px 16px;background:transparent;border:1px solid #4b5563;color:#9ca3af">Save Draft</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DIRECTION 4: COMPACT DATA-DENSE
+     ============================================================ -->
+<div id="dir4" class="direction">
+  <div class="dir-header">
+    <h2>Direction 4: Compact Data-Dense</h2>
+    <p>Same clean professional aesthetic but with tighter spacing, smaller typography, and narrower elements. Optimized for Amara (planner) and Nadia (admin) who need maximum data visibility per screen.</p>
+    <div class="dir-traits">
+      <span class="trait pro">+ Maximum data per screen</span>
+      <span class="trait pro">+ Power-user efficient</span>
+      <span class="trait pro">+ Clean but compact</span>
+      <span class="trait con">- Harder on mobile/tablets</span>
+      <span class="trait con">- Not factory-floor friendly</span>
+    </div>
+  </div>
+  <div class="mockup-frame">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">D</div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">Denim AI</span>
+          <span class="sidebar-brand-sub">SCM</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F4CA;</span> Dashboard</div>
+        <div class="sidebar-item active"><span class="sidebar-item-icon">&#x1F3A8;</span> Color Lab</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2714;</span> QC <span class="sidebar-item-badge">3</span></div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3ED;</span> Production</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x23F1;</span> Delays</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F464;</span> Profile</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2699;</span> Settings</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="breadcrumb-sep">&#x203A;</span>
+          <span class="breadcrumb-active">Color Lab</span>
+        </div>
+        <div class="topbar-right">
+          <div class="notification-bell">&#x1F514;<div class="notification-dot"></div></div>
+          <div class="user-avatar">JD</div>
+        </div>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Color Lab</div>
+          <div class="page-subtitle">Color matching, recipe generation, formula simulation</div>
+        </div>
+        <div class="page-tabs">
+          <div class="page-tab">Analyze</div>
+          <div class="page-tab active">Compare</div>
+          <div class="page-tab">Formula</div>
+          <div class="page-tab">Simulate</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-title">Shade Comparison</div>
+          <div class="fabric-preview" style="aspect-ratio:3/2">
+            <div class="fabric-img"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+            <div class="swatch-row" style="margin:0;flex-direction:column;gap:2px">
+              <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.3px">Production</div>
+              <div class="swatch-block" style="width:100%;height:32px;background:#2a4a6b;border-radius:4px"></div>
+            </div>
+            <div class="swatch-row" style="margin:0;flex-direction:column;gap:2px">
+              <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.3px">Master</div>
+              <div class="swatch-block" style="width:100%;height:32px;background:#2e5280;border-radius:4px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:8px">
+            Results
+            <span class="badge" style="color:#059669;background:#ecfdf5;margin-left:auto">&#x2713; PASS</span>
+            <span style="margin-left:8px;font-size:11px;color:#6b7280">Overall &#x394;E: <span class="data-value data-accent">1.2</span></span>
+          </div>
+          <table class="zone-table">
+            <tr><th>Zone</th><th>&#x394;E</th><th>L*</th><th>a*</th><th>b*</th><th>Status</th></tr>
+            <tr><td>Z1 Center</td><td class="data-value">0.8</td><td class="data-value">28.4</td><td class="data-value">-2.1</td><td class="data-value">-14.7</td><td><span class="badge" style="color:#059669;background:#ecfdf5;font-size:9px">&#x2713;</span></td></tr>
+            <tr><td>Z2 Edge L</td><td class="data-value">1.4</td><td class="data-value">27.9</td><td class="data-value">-1.8</td><td class="data-value">-15.2</td><td><span class="badge" style="color:#059669;background:#ecfdf5;font-size:9px">&#x2713;</span></td></tr>
+            <tr><td>Z3 Edge R</td><td class="data-value">1.6</td><td class="data-value">28.1</td><td class="data-value">-2.3</td><td class="data-value">-14.1</td><td><span class="badge" style="color:#059669;background:#ecfdf5;font-size:9px">&#x2713;</span></td></tr>
+            <tr><td>Z4 Selvedge</td><td class="data-value">0.9</td><td class="data-value">28.6</td><td class="data-value">-2.0</td><td class="data-value">-14.5</td><td><span class="badge" style="color:#059669;background:#ecfdf5;font-size:9px">&#x2713;</span></td></tr>
+          </table>
+          <div style="margin-top:10px;padding:8px;background:#f9fafb;border-radius:6px;border:1px solid #f3f4f6">
+            <div style="font-size:11px;font-weight:600;color:#111827">Defects <span class="badge badge-medium" style="font-size:9px">1 Found</span></div>
+            <table class="zone-table" style="margin-top:4px">
+              <tr><th>Type</th><th>Location</th><th>Conf.</th><th>Sev.</th></tr>
+              <tr><td>Slub</td><td class="data-value">15%, 25%</td><td class="data-value">94%</td><td><span class="badge badge-medium" style="font-size:9px">MED</span></td></tr>
+            </table>
+          </div>
+          <div style="margin-top:10px;padding:8px;background:#f9fafb;border-radius:6px;border:1px solid #f3f4f6">
+            <div style="font-size:11px;font-weight:600;color:#111827;display:flex;align-items:center">
+              Pending Validations
+              <span class="badge" style="color:#2563eb;background:#eff6ff;margin-left:auto;font-size:9px">3</span>
+            </div>
+            <table class="zone-table" style="margin-top:4px">
+              <tr><th>Sim</th><th>Date</th><th>Recipe</th></tr>
+              <tr><td class="data-value">#47</td><td>Feb 7</td><td>Indigo Dark</td></tr>
+              <tr><td class="data-value">#46</td><td>Feb 5</td><td>Stone Wash</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DIRECTION 5: FACTORY-FRIENDLY
+     ============================================================ -->
+<div id="dir5" class="direction">
+  <div class="dir-header">
+    <h2>Direction 5: Factory-Friendly</h2>
+    <p>Larger typography, bigger touch targets, bolder status colors, wider spacing. Optimized for Fatima (QC) and David (supervisor) on the factory floor with glare, dirty screens, and gloves.</p>
+    <div class="dir-traits">
+      <span class="trait pro">+ Best for factory floor use</span>
+      <span class="trait pro">+ Largest touch targets (48px+)</span>
+      <span class="trait pro">+ Highest readability</span>
+      <span class="trait con">- Less data per screen</span>
+      <span class="trait con">- Feels oversized on desktop</span>
+    </div>
+  </div>
+  <div class="mockup-frame">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">D</div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">Denim AI</span>
+          <span class="sidebar-brand-sub">Supply Chain Manager</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F4CA;</span> Dashboard</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3A8;</span> Color Lab</div>
+        <div class="sidebar-item active"><span class="sidebar-item-icon">&#x2714;</span> Quality Control <span class="sidebar-item-badge">3</span></div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3ED;</span> Production Line</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x23F1;</span> Delay Predictor</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F464;</span> Profile</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2699;</span> Settings</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="breadcrumb-sep">&#x203A;</span>
+          <span class="breadcrumb-active">Quality Control</span>
+        </div>
+        <div class="topbar-right">
+          <div class="notification-bell">&#x1F514;<div class="notification-dot"></div></div>
+          <div class="user-avatar">JD</div>
+        </div>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Quality Control</div>
+          <div class="page-subtitle">AI-powered defect detection and inspection</div>
+        </div>
+        <div class="page-tabs">
+          <div class="page-tab active"><span class="page-tab-icon">&#x25CB;</span> Analyze</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x2714;</span> Compare</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x1F4CB;</span> History</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">&#x1F4F7;</span> Fabric Sample</div>
+          <div class="fabric-preview" style="aspect-ratio:4/3">
+            <div class="fabric-img"></div>
+            <div style="position:absolute;top:18%;left:10%;width:90px;height:65px;border:3px solid #dc2626;border-radius:6px">
+              <span style="position:absolute;top:-22px;left:0;font-size:12px;font-family:'JetBrains Mono',monospace;background:#dc2626;color:white;padding:2px 8px;border-radius:4px;white-space:nowrap">Slub 94%</span>
+            </div>
+            <div style="position:absolute;top:50%;left:45%;width:80px;height:55px;border:3px solid #d97706;border-radius:6px">
+              <span style="position:absolute;top:-22px;left:0;font-size:12px;font-family:'JetBrains Mono',monospace;background:#d97706;color:white;padding:2px 8px;border-radius:4px;white-space:nowrap">Shade 78%</span>
+            </div>
+          </div>
+          <div style="margin-top:16px;border:2px dashed #d1d5db;border-radius:12px;padding:24px;text-align:center;cursor:pointer">
+            <div style="font-size:32px;margin-bottom:6px">&#x1F4F7;</div>
+            <div style="font-size:15px;color:#6b7280">Tap to capture or drop image</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            Defect Analysis
+            <span class="badge badge-medium" style="margin-left:8px;font-size:13px;padding:4px 10px">&#x25B2; 2 FOUND</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#fef2f2;border:2px solid #fecaca;border-radius:10px">
+              <span style="font-size:28px">&#x26A0;</span>
+              <div style="flex:1">
+                <div style="font-size:16px;font-weight:700;color:#dc2626">Slub Defect</div>
+                <div style="font-size:14px;color:#6b7280">Confidence: <span class="data-value" style="color:#111827">94%</span></div>
+              </div>
+              <span class="badge badge-high" style="font-size:13px;padding:4px 10px">HIGH</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#fffbeb;border:2px solid #fde68a;border-radius:10px">
+              <span style="font-size:28px">&#x25B2;</span>
+              <div style="flex:1">
+                <div style="font-size:16px;font-weight:700;color:#d97706">Shade Variation</div>
+                <div style="font-size:14px;color:#6b7280">Confidence: <span class="data-value" style="color:#111827">78%</span></div>
+              </div>
+              <span class="badge badge-medium" style="font-size:13px;padding:4px 10px">MED</span>
+            </div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:12px">
+            <button class="btn" style="flex:1;padding:16px;border-radius:10px;background:#fef2f2;border:2px solid #dc2626;color:#dc2626;font-weight:700;font-size:15px">
+              &#x1F6A8; Quarantine
+            </button>
+            <button class="btn" style="flex:1;padding:16px;border-radius:10px;background:#ecfdf5;border:2px solid #059669;color:#059669;font-weight:700;font-size:15px">
+              &#x2713; Accept
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DIRECTION 6: BLUE TINT
+     ============================================================ -->
+<div id="dir6" class="direction">
+  <div class="dir-header">
+    <h2>Direction 6: Blue Tint</h2>
+    <p>Subtle blue-tinted backgrounds throughout. Softer dark blue sidebar. Content area has a light blue wash that ties the whole interface to the denim/indigo brand identity without being heavy-handed.</p>
+    <div class="dir-traits">
+      <span class="trait pro">+ Stronger brand identity</span>
+      <span class="trait pro">+ Cohesive visual feel</span>
+      <span class="trait pro">+ Professional and modern</span>
+      <span class="trait con">- Blue tint may affect color accuracy perception</span>
+      <span class="trait con">- Less neutral for color-critical work</span>
+    </div>
+  </div>
+  <div class="mockup-frame">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">D</div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">Denim AI</span>
+          <span class="sidebar-brand-sub">Supply Chain Manager</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F4CA;</span> Dashboard</div>
+        <div class="sidebar-item active"><span class="sidebar-item-icon">&#x1F3A8;</span> Color Lab</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2714;</span> Quality Control <span class="sidebar-item-badge">3</span></div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F3ED;</span> Production Line</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x23F1;</span> Delay Predictor</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x1F464;</span> Profile</div>
+        <div class="sidebar-item"><span class="sidebar-item-icon">&#x2699;</span> Settings</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="breadcrumb-sep">&#x203A;</span>
+          <span class="breadcrumb-active">Production Overview</span>
+        </div>
+        <div class="topbar-right">
+          <div class="notification-bell">&#x1F514;<div class="notification-dot"></div></div>
+          <div class="user-avatar">JD</div>
+        </div>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Color Lab</div>
+          <div class="page-subtitle">AI-powered color matching, recipe generation, and formula simulation</div>
+        </div>
+        <div class="page-tabs">
+          <div class="page-tab"><span class="page-tab-icon">&#x25CB;</span> Analyze</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x2714;</span> Compare</div>
+          <div class="page-tab active"><span class="page-tab-icon">&#x2B21;</span> Formula</div>
+          <div class="page-tab"><span class="page-tab-icon">&#x25B6;</span> Simulate</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">&#x2B21;</span> Target Sample</div>
+          <div class="fabric-preview">
+            <div class="fabric-img"></div>
+          </div>
+          <div class="checkbox-row">
+            <div class="checkbox"></div>
+            <span>Vintage/Distressed Look</span>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary"><span class="btn-icon">&#x2699;</span> Generate Formula</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Generated Recipe</div>
+          <div class="swatch-row">
+            <span class="swatch-label">Target Base:</span>
+            <div class="swatch-block" style="background:#3a4a5c"></div>
+            <span class="swatch-info data-value" style="font-size:11px">L:15.5 a:2.8 b:-20.8</span>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title"><span class="result-section-icon">&#x1F4E6;</span> Dry Processes</div>
+            <div class="result-item">
+              <div class="result-item-header">Whisker <span class="badge badge-high">(High)</span></div>
+              <div class="result-item-detail">High contrast detected (36.4), adding whisker effect</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-header">Pp Spray <span class="badge badge-medium">(Medium)</span></div>
+              <div class="result-item-detail">PP spray to enhance contrast zones</div>
+            </div>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title"><span class="result-section-icon">&#x1F4A7;</span> Wet Processes</div>
+            <div class="result-item">
+              <div class="result-item-header">Desizing <span class="data-accent data-value">20min @ 60&#xB0;C</span></div>
+              <div class="result-item-detail">Standard desizing to remove starch</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-header">Abrasion <span class="data-accent data-value">10min @ 50&#xB0;C</span></div>
+              <div class="result-item-detail">Enzyme wash calibrated for target L=15.5</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-header">Softening <span class="data-accent data-value">15min @ 40&#xB0;C</span></div>
+              <div class="result-item-detail">Final softening treatment</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary"><span class="btn-icon">&#x25B6;</span> Simulate This Formula</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /directions -->
+
+<!-- ============================================================
+     COMPARISON SUMMARY
+     ============================================================ -->
+<div class="comparison">
+  <h3>Direction Comparison Matrix</h3>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h4>Readability</h4>
+      <p>Text clarity under varying lighting conditions</p>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        <div class="score-row"><span class="label score-rec">1. Clean Pro (REC)</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">2. Soft Neutral</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">3. Dark Pro</span><span class="score-ok data-value">3/5</span></div>
+        <div class="score-row"><span class="label">4. Compact Dense</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">5. Factory-Friendly</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">6. Blue Tint</span><span class="score-good data-value">5/5</span></div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h4>Data Density</h4>
+      <p>Information visible without scrolling</p>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        <div class="score-row"><span class="label score-rec">1. Clean Pro (REC)</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">2. Soft Neutral</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">3. Dark Pro</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">4. Compact Dense</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">5. Factory-Friendly</span><span class="score-ok data-value">2/5</span></div>
+        <div class="score-row"><span class="label">6. Blue Tint</span><span class="score-good data-value">4/5</span></div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h4>Mobile Suitability</h4>
+      <p>Adaptation to small screens and touch</p>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        <div class="score-row"><span class="label score-rec">1. Clean Pro (REC)</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">2. Soft Neutral</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">3. Dark Pro</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">4. Compact Dense</span><span class="score-ok data-value">2/5</span></div>
+        <div class="score-row"><span class="label">5. Factory-Friendly</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">6. Blue Tint</span><span class="score-good data-value">4/5</span></div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h4>Performance</h4>
+      <p>Rendering cost on all devices</p>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        <div class="score-row"><span class="label score-rec">1. Clean Pro (REC)</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">2. Soft Neutral</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">3. Dark Pro</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">4. Compact Dense</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">5. Factory-Friendly</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">6. Blue Tint</span><span class="score-good data-value">5/5</span></div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h4>Color Accuracy</h4>
+      <p>Neutral background for color-critical work</p>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        <div class="score-row"><span class="label score-rec">1. Clean Pro (REC)</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">2. Soft Neutral</span><span class="score-good data-value">4/5</span></div>
+        <div class="score-row"><span class="label">3. Dark Pro</span><span class="score-ok data-value">3/5</span></div>
+        <div class="score-row"><span class="label">4. Compact Dense</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">5. Factory-Friendly</span><span class="score-good data-value">5/5</span></div>
+        <div class="score-row"><span class="label">6. Blue Tint</span><span class="score-ok data-value">3/5</span></div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h4>Overall Score</h4>
+      <p>Weighted balance across all factors</p>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        <div class="score-row"><span class="label score-rec">1. Clean Pro (REC)</span><span class="score-rec data-value">23/25</span></div>
+        <div class="score-row"><span class="label">2. Soft Neutral</span><span class="score-good data-value">22/25</span></div>
+        <div class="score-row"><span class="label">3. Dark Pro</span><span class="data-value">19/25</span></div>
+        <div class="score-row"><span class="label">4. Compact Dense</span><span class="score-good data-value">21/25</span></div>
+        <div class="score-row"><span class="label">5. Factory-Friendly</span><span class="score-good data-value">22/25</span></div>
+        <div class="score-row"><span class="label">6. Blue Tint</span><span class="score-good data-value">21/25</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showDir(num) {
+  document.querySelectorAll('.direction').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('dir' + num).classList.add('active');
+  document.querySelectorAll('.nav-tab')[num - 1].classList.add('active');
+}
+</script>
+</body>
+</html>
