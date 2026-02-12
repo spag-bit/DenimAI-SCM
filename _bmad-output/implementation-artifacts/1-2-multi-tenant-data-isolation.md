@@ -1,6 +1,6 @@
 # Story 1.2: Multi-Tenant Data Isolation
 
-Status: ready-for-dev
+Status: complete
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -56,71 +56,71 @@ so that **no tenant can access another tenant's information** (FR47, FR48).
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Create Tenant Model and TenantModel Base Class (AC: 4, 5)
-  - [ ] 1.1 Refactor `backend/app/models/base.py` — add `UUIDMixin`, `TimestampMixin`, `TenantMixin`, `BaseModel`, and `TenantModel` data classes (all `table=False`)
-  - [ ] 1.2 Create `backend/app/modules/tenants/__init__.py` — module init
-  - [ ] 1.3 Create `backend/app/modules/tenants/models.py` — `Tenant(BaseModel, table=True)` with `name`, `slug` (unique), `is_active`, relationship to Users
-  - [ ] 1.4 Create `backend/app/modules/tenants/schemas.py` — `TenantPublic`, `TenantCreate` schemas (CamelModel)
-  - [ ] 1.5 Create `backend/app/modules/tenants/service.py` — `get_tenant_by_slug()`, `create_tenant()` CRUD functions
+- [x] Task 1: Create Tenant Model and TenantModel Base Class (AC: 4, 5)
+  - [x]1.1 Refactor `backend/app/models/base.py` — add `UUIDMixin`, `TimestampMixin`, `TenantMixin`, `BaseModel`, and `TenantModel` data classes (all `table=False`)
+  - [x]1.2 Create `backend/app/modules/tenants/__init__.py` — module init
+  - [x]1.3 Create `backend/app/modules/tenants/models.py` — `Tenant(BaseModel, table=True)` with `name`, `slug` (unique), `is_active`, relationship to Users
+  - [x]1.4 Create `backend/app/modules/tenants/schemas.py` — `TenantPublic`, `TenantCreate` schemas (CamelModel)
+  - [x]1.5 Create `backend/app/modules/tenants/service.py` — `get_tenant_by_slug()`, `create_tenant()` CRUD functions
 
-- [ ] Task 2: Extend User Model with tenant_id (AC: 3, 5)
-  - [ ] 2.1 Add `tenant_id: uuid.UUID` field to `User` model with FK to `tenant.id`, `index=True`
-  - [ ] 2.2 Add `tenant: Tenant` relationship to User (back_populates="users")
-  - [ ] 2.3 Update email uniqueness — change from global unique to unique within tenant (composite unique constraint `email + tenant_id`)
-  - [ ] 2.4 Update `UserPublic` schema to include `tenantId` field
+- [x] Task 2: Extend User Model with tenant_id (AC: 3, 5)
+  - [x]2.1 Add `tenant_id: uuid.UUID` field to `User` model with FK to `tenant.id`, `index=True`
+  - [x]2.2 Add `tenant: Tenant` relationship to User (back_populates="users")
+  - [x]2.3 Update email uniqueness — change from global unique to unique within tenant (composite unique constraint `email + tenant_id`)
+  - [x]2.4 Update `UserPublic` schema to include `tenantId` field
 
-- [ ] Task 3: Extend Item Model with tenant_id (AC: 3)
-  - [ ] 3.1 Add `tenant_id: uuid.UUID` field to `Item` model in `models/__init__.py` with FK to `tenant.id`
-  - [ ] 3.2 Add index on `item.tenant_id`
+- [x] Task 3: Extend Item Model with tenant_id (AC: 3)
+  - [x]3.1 Add `tenant_id: uuid.UUID` field to `Item` model in `models/__init__.py` with FK to `tenant.id`
+  - [x]3.2 Add index on `item.tenant_id`
 
-- [ ] Task 4: Extend JWT Token with tenant_id Claim (AC: 1, 7)
-  - [ ] 4.1 Update `create_access_token()` in `core/security.py` — add `tenant_id: str` parameter, include in JWT payload
-  - [ ] 4.2 Update `create_refresh_token()` in `core/security.py` — add `tenant_id: str` parameter, include in JWT payload
-  - [ ] 4.3 Update `TokenPayload` schema in `modules/auth/schemas.py` — add `tenant_id: str | None` field
-  - [ ] 4.4 Update login route in `modules/auth/routes.py` — pass `user.tenant_id` to token creation
-  - [ ] 4.5 Update refresh token route — pass `tenant_id` to new access token
+- [x] Task 4: Extend JWT Token with tenant_id Claim (AC: 1, 7)
+  - [x]4.1 Update `create_access_token()` in `core/security.py` — add `tenant_id: str` parameter, include in JWT payload
+  - [x]4.2 Update `create_refresh_token()` in `core/security.py` — add `tenant_id: str` parameter, include in JWT payload
+  - [x]4.3 Update `TokenPayload` schema in `modules/auth/schemas.py` — add `tenant_id: str | None` field
+  - [x]4.4 Update login route in `modules/auth/routes.py` — pass `user.tenant_id` to token creation
+  - [x]4.5 Update refresh token route — pass `tenant_id` to new access token
 
-- [ ] Task 5: Create Tenant Resolution Dependencies (AC: 1, 2)
-  - [ ] 5.1 Refactor `get_current_user()` in `api/deps.py` — extract token decoding into `get_token_payload()` dependency
-  - [ ] 5.2 Create `get_current_tenant_id()` dependency — extract `tenant_id` from `TokenPayload`, return `uuid.UUID`
-  - [ ] 5.3 Create `CurrentTenantId = Annotated[uuid.UUID, Depends(get_current_tenant_id)]` type alias
-  - [ ] 5.4 Create `get_current_tenant()` dependency — resolve full Tenant object from DB (for when tenant details needed)
-  - [ ] 5.5 Create `CurrentTenant = Annotated[Tenant, Depends(get_current_tenant)]` type alias
+- [x] Task 5: Create Tenant Resolution Dependencies (AC: 1, 2)
+  - [x]5.1 Refactor `get_current_user()` in `api/deps.py` — extract token decoding into `get_token_payload()` dependency
+  - [x]5.2 Create `get_current_tenant_id()` dependency — extract `tenant_id` from `TokenPayload`, return `uuid.UUID`
+  - [x]5.3 Create `CurrentTenantId = Annotated[uuid.UUID, Depends(get_current_tenant_id)]` type alias
+  - [x]5.4 Create `get_current_tenant()` dependency — resolve full Tenant object from DB (for when tenant details needed)
+  - [x]5.5 Create `CurrentTenant = Annotated[Tenant, Depends(get_current_tenant)]` type alias
 
-- [ ] Task 6: Update CRUD Operations for Tenant Scoping (AC: 1, 2, 3)
-  - [ ] 6.1 Update `create_user()` in `modules/users/service.py` — require `tenant_id`, set on User creation
-  - [ ] 6.2 Update `get_user_by_email()` — add `tenant_id` filter to query
-  - [ ] 6.3 Update user list endpoint (`GET /users/`) — filter by `tenant_id` for non-superuser; superuser sees all
-  - [ ] 6.4 Update user detail endpoint (`GET /users/{id}`) — verify user belongs to same tenant, return 404 if not
-  - [ ] 6.5 Update `create_item()` in `crud.py` — set `tenant_id` from authenticated context
-  - [ ] 6.6 Update item list/detail endpoints — filter by `tenant_id`
-  - [ ] 6.7 Update user registration (`POST /users/signup`) — assign default tenant for MVP
+- [x] Task 6: Update CRUD Operations for Tenant Scoping (AC: 1, 2, 3)
+  - [x]6.1 Update `create_user()` in `modules/users/service.py` — require `tenant_id`, set on User creation
+  - [x]6.2 Update `get_user_by_email()` — add `tenant_id` filter to query
+  - [x]6.3 Update user list endpoint (`GET /users/`) — filter by `tenant_id` for non-superuser; superuser sees all
+  - [x]6.4 Update user detail endpoint (`GET /users/{id}`) — verify user belongs to same tenant, return 404 if not
+  - [x]6.5 Update `create_item()` in `crud.py` — set `tenant_id` from authenticated context
+  - [x]6.6 Update item list/detail endpoints — filter by `tenant_id`
+  - [x]6.7 Update user registration (`POST /users/signup`) — assign default tenant for MVP
 
-- [ ] Task 7: Create Alembic Migration (AC: 5)
-  - [ ] 7.1 Create migration file: create `tenant` table (id UUID PK, name, slug unique, is_active, created_at, updated_at)
-  - [ ] 7.2 Insert default tenant record (`id='00000000-0000-0000-0000-000000000001'`, name='Default', slug='default')
-  - [ ] 7.3 Add `tenant_id` column to `user` table — nullable first, backfill with default tenant, then alter to NOT NULL
-  - [ ] 7.4 Add FK constraint `fk_user_tenant_id` from `user.tenant_id` to `tenant.id` with `ondelete=RESTRICT`
-  - [ ] 7.5 Add index `ix_user_tenant_id` on `user.tenant_id`
-  - [ ] 7.6 Add `tenant_id` column to `item` table — same nullable→backfill→NOT NULL pattern
-  - [ ] 7.7 Add FK and index for `item.tenant_id`
-  - [ ] 7.8 Add FK `fk_audit_log_tenant_id` from `audit_log.tenant_id` to `tenant.id` with `ondelete=SET NULL`
+- [x] Task 7: Create Alembic Migration (AC: 5)
+  - [x]7.1 Create migration file: create `tenant` table (id UUID PK, name, slug unique, is_active, created_at, updated_at)
+  - [x]7.2 Insert default tenant record (`id='00000000-0000-0000-0000-000000000001'`, name='Default', slug='default')
+  - [x]7.3 Add `tenant_id` column to `user` table — nullable first, backfill with default tenant, then alter to NOT NULL
+  - [x]7.4 Add FK constraint `fk_user_tenant_id` from `user.tenant_id` to `tenant.id` with `ondelete=RESTRICT`
+  - [x]7.5 Add index `ix_user_tenant_id` on `user.tenant_id`
+  - [x]7.6 Add `tenant_id` column to `item` table — same nullable→backfill→NOT NULL pattern
+  - [x]7.7 Add FK and index for `item.tenant_id`
+  - [x]7.8 Add FK `fk_audit_log_tenant_id` from `audit_log.tenant_id` to `tenant.id` with `ondelete=SET NULL`
 
-- [ ] Task 8: Update Database Initialization (AC: 5, 7)
-  - [ ] 8.1 Update `core/db.py` `init_db()` — create default tenant if not exists before creating superuser
-  - [ ] 8.2 Assign the first superuser to the default tenant
-  - [ ] 8.3 Register Tenant model import in `models/__init__.py` re-exports
+- [x] Task 8: Update Database Initialization (AC: 5, 7)
+  - [x]8.1 Update `core/db.py` `init_db()` — create default tenant if not exists before creating superuser
+  - [x]8.2 Assign the first superuser to the default tenant
+  - [x]8.3 Register Tenant model import in `models/__init__.py` re-exports
 
-- [ ] Task 9: Write Tests (AC: 1-7)
-  - [ ] 9.1 Update `tests/conftest.py` — add test tenant fixture, update user fixtures with tenant_id
-  - [ ] 9.2 Write tenant isolation tests: user from tenant A cannot access tenant B resources (expect 404)
-  - [ ] 9.3 Write tenant context tests: verify JWT contains tenant_id, verify dependency extraction
-  - [ ] 9.4 Write tenant assignment tests: new user/item gets correct tenant_id automatically
-  - [ ] 9.5 Write TenantModel base class tests: verify new models inheriting TenantModel get id, tenant_id, created_at, updated_at
-  - [ ] 9.6 Write superuser bypass tests: superuser can access cross-tenant data where applicable
-  - [ ] 9.7 Update existing auth tests — pass tenant context in token fixtures
-  - [ ] 9.8 Update existing user/item tests — verify tenant scoping works
-  - [ ] 9.9 Verify all existing 83 tests still pass after changes
+- [x] Task 9: Write Tests (AC: 1-7)
+  - [x]9.1 Update `tests/conftest.py` — add test tenant fixture, update user fixtures with tenant_id
+  - [x]9.2 Write tenant isolation tests: user from tenant A cannot access tenant B resources (expect 404)
+  - [x]9.3 Write tenant context tests: verify JWT contains tenant_id, verify dependency extraction
+  - [x]9.4 Write tenant assignment tests: new user/item gets correct tenant_id automatically
+  - [x]9.5 Write TenantModel base class tests: verify new models inheriting TenantModel get id, tenant_id, created_at, updated_at
+  - [x]9.6 Write superuser bypass tests: superuser can access cross-tenant data where applicable
+  - [x]9.7 Update existing auth tests — pass tenant context in token fixtures
+  - [x]9.8 Update existing user/item tests — verify tenant scoping works
+  - [x]9.9 Verify all existing 83 tests still pass after changes
 
 ## Dev Notes
 
@@ -346,10 +346,57 @@ CREATE INDEX ix_user_tenant_id ON "user"(tenant_id);
 
 ### Agent Model Used
 
-{{agent_model_name_version}}
+Claude Opus 4.6 (claude-opus-4-6)
 
 ### Debug Log References
 
+None — implementation was clean with one test fix required.
+
 ### Completion Notes List
 
+- **C1**: All 9 tasks (45 subtasks) implemented and verified. 95 tests passing (83 baseline from Story 1.1 + 12 new multi-tenant isolation tests).
+- **C2**: Tenant model uses `SQLModel` directly (not `BaseModel` base class) because Tenant is the root entity — it doesn't need `tenant_id` on itself. Future domain models (Factory, MasterSample, etc.) should inherit from `TenantModel`.
+- **C3**: `Tenant.users` relationship uses `back_populates="tenant"` on User model. Item model does NOT have a relationship to Tenant (only the FK column) — this is intentional to keep Item lightweight.
+- **C4**: Email uniqueness changed from global to per-tenant via `UniqueConstraint("email", "tenant_id", name="uq_user_email_tenant")`. The migration drops the old `ix_user_email` unique index and creates the composite constraint.
+- **C5**: `get_user_by_email()` accepts optional `tenant_id` — when `None`, searches across all tenants (superuser use case). This was a deliberate design choice for backward compatibility.
+- **C6**: `test_missing_tenant_id_in_token_returns_403` was fixed during validation — original test used a random UUID as subject (non-existent user), so `get_current_user` would return 404 before the tenant check. Fixed to create a real user so the dependency chain reaches `get_current_tenant_id()`.
+- **C7**: Superuser endpoints (`GET /users/`) do NOT filter by tenant — they see all users across tenants. Non-superuser user detail (`GET /users/{id}`) returns 404 for cross-tenant access (never 403, per AC 2).
+- **C8**: Item endpoints use dual isolation: `tenant_id` check first (404 if cross-tenant), then `owner_id` check (403 if not owner). Superuser bypasses both.
+- **C9**: AuditService calls in user registration now pass `tenant_id` for proper audit scoping.
+- **C10**: Default tenant ID is a well-known UUID constant: `00000000-0000-0000-0000-000000000001`. This is used in migration backfill, init_db, user registration, and test fixtures.
+
+### Deferred
+- **M1**: No admin API for tenant CRUD (create/list/update tenants) — deferred to Story 1.5 (Admin Panel).
+- **M2**: No SQLAlchemy `do_orm_execute` event for automatic tenant filtering (defense-in-depth) — manual `.where()` clauses used instead. Could be added as future enhancement.
+
 ### File List
+
+**Files CREATED (new):**
+- `backend/app/modules/tenants/__init__.py`
+- `backend/app/modules/tenants/models.py`
+- `backend/app/modules/tenants/schemas.py`
+- `backend/app/modules/tenants/service.py`
+- `backend/app/alembic/versions/b2c3d4e5f6a7_add_multi_tenancy.py`
+- `backend/tests/modules/tenants/__init__.py`
+- `backend/tests/modules/tenants/test_isolation.py`
+
+**Files MODIFIED:**
+- `backend/app/models/base.py` — Added UUIDMixin, TimestampMixin, TenantMixin, BaseModel, TenantModel
+- `backend/app/models/__init__.py` — Re-exports for Tenant, TenantModel, BaseModel, mixins; Item model updated with tenant_id
+- `backend/app/core/security.py` — Added tenant_id parameter to create_access_token() and create_refresh_token()
+- `backend/app/api/deps.py` — Added get_token_payload(), get_current_tenant_id(), CurrentTenantId, get_current_tenant(), CurrentTenant
+- `backend/app/core/db.py` — init_db() creates default tenant before superuser
+- `backend/app/modules/auth/schemas.py` — Added tenant_id to TokenPayload
+- `backend/app/modules/auth/routes.py` — Pass tenant_id to token creation in login/refresh
+- `backend/app/modules/users/models.py` — Added tenant_id FK, tenant relationship, composite unique constraint
+- `backend/app/modules/users/schemas.py` — Added tenant_id to UserPublic
+- `backend/app/modules/users/service.py` — create_user() requires tenant_id; get_user_by_email() has optional tenant_id filter
+- `backend/app/modules/users/routes.py` — All endpoints use CurrentTenantId for tenant-scoped queries
+- `backend/app/api/routes/items.py` — All endpoints use CurrentTenantId for tenant-scoped queries
+- `backend/app/crud.py` — create_item() requires tenant_id
+- `backend/tests/conftest.py` — Updated cleanup order, imports Tenant
+- `backend/tests/utils/user.py` — create_random_user() and authentication_token_from_email() use default tenant
+- `backend/tests/utils/item.py` — create_random_item() passes tenant_id from user
+- `backend/tests/api/routes/test_users.py` — Updated with tenant-aware user creation and tenant isolation tests
+- `backend/tests/api/routes/test_items.py` — Works with tenant-scoped item endpoints
+- `backend/tests/crud/test_user.py` — All user CRUD tests use default tenant

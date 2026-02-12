@@ -1,11 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
-import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-import icon from "/assets/images/fastapi-icon.svg"
-import iconLight from "/assets/images/fastapi-icon-light.svg"
-import logo from "/assets/images/fastapi-logo.svg"
-import logoLight from "/assets/images/fastapi-logo-light.svg"
 
 interface LogoProps {
   variant?: "full" | "icon" | "responsive"
@@ -13,43 +8,43 @@ interface LogoProps {
   asLink?: boolean
 }
 
+function BrandIcon({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center rounded-lg bg-primary font-bold text-primary-foreground",
+        className,
+      )}
+    >
+      D
+    </div>
+  )
+}
+
 export function Logo({
   variant = "full",
   className,
   asLink = true,
 }: LogoProps) {
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
-
-  const fullLogo = isDark ? logoLight : logo
-  const iconLogo = isDark ? iconLight : icon
-
   const content =
     variant === "responsive" ? (
-      <>
-        <img
-          src={fullLogo}
-          alt="FastAPI"
-          className={cn(
-            "h-6 w-auto group-data-[collapsible=icon]:hidden",
-            className,
-          )}
-        />
-        <img
-          src={iconLogo}
-          alt="FastAPI"
-          className={cn(
-            "size-5 hidden group-data-[collapsible=icon]:block",
-            className,
-          )}
-        />
-      </>
+      <div className={cn("flex items-center gap-2.5", className)}>
+        <BrandIcon className="size-9 text-lg group-data-[collapsible=icon]:size-8" />
+        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+          <span className="text-sm font-bold leading-tight">Denim AI</span>
+          <span className="text-[11px] opacity-60">Supply Chain Manager</span>
+        </div>
+      </div>
+    ) : variant === "icon" ? (
+      <BrandIcon className={cn("size-9 text-lg", className)} />
     ) : (
-      <img
-        src={variant === "full" ? fullLogo : iconLogo}
-        alt="FastAPI"
-        className={cn(variant === "full" ? "h-6 w-auto" : "size-5", className)}
-      />
+      <div className={cn("flex items-center gap-3", className)}>
+        <BrandIcon className="size-10 text-xl" />
+        <div className="flex flex-col">
+          <span className="text-lg font-bold leading-tight">Denim AI</span>
+          <span className="text-xs opacity-60">Supply Chain Manager</span>
+        </div>
+      </div>
     )
 
   if (!asLink) {

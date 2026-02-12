@@ -349,6 +349,7 @@ Claude Opus 4.6 (claude-opus-4-6)
 
 - 2026-02-08: Story implementation completed — all 8 tasks and subtasks finished. Backend restructured to modular architecture, auth/login/register/logout/rate-limiting/audit logging implemented with comprehensive test suite (23 tests across 5 test files). Story moved to review.
 - 2026-02-08: Post-implementation fixes — resolved Docker build errors (zustand dep, Token type), models package conflict, OAuth2 Token schema compliance, and updated 9 template tests for camelCase responses. All 83 tests passing.
+- 2026-02-13: M4 deferred item resolved — added `frontend/tests/auth-flow.spec.ts` with full registration → login → logout E2E flow and JWT storage/clearance verification.
 
 ### File List
 
@@ -382,6 +383,8 @@ Claude Opus 4.6 (claude-opus-4-6)
 - `frontend/src/features/auth/components/RegisterForm.tsx` — Registration form with password strength validation
 - `frontend/src/stores/useAuthStore.ts` — Zustand auth store (token, user, isAuthenticated, logout)
 
+- `frontend/tests/auth-flow.spec.ts` — Playwright E2E: full registration → login (JWT stored) → logout (JWT cleared) flow
+
 **Modified Files:**
 - `.gitignore` — Updated for project-specific exclusions
 - `backend/app/api/deps.py` — Updated dependency injection for restructured modules
@@ -407,7 +410,7 @@ Claude Opus 4.6 (claude-opus-4-6)
 
 **Review Date:** 2026-02-08
 **Issues Found:** 3 High, 4 Medium, 3 Low
-**Issues Fixed:** 9 of 10 (M4 deferred — frontend tests out of scope for this story)
+**Issues Fixed:** 10 of 10 (M4 resolved 2026-02-13)
 
 ### Fixes Applied
 - **H1** (Security): Added token type validation in `deps.py` — refresh tokens can no longer be used as access tokens
@@ -436,7 +439,7 @@ Claude Opus 4.6 (claude-opus-4-6)
 - `backend/tests/modules/auth/test_rate_limiting.py` — Added `code` field assertion
 
 ### Deferred
-- **M4**: No frontend E2E/component tests — deferred; not in story task list
+- **M4**: ~~No frontend E2E/component tests — deferred~~ **RESOLVED** — `tests/auth-flow.spec.ts` added with full registration → login → logout E2E flow including JWT storage/clearance verification. Existing `login.spec.ts` and `sign-up.spec.ts` already cover component-level validation and submission testing via Playwright.
 
 ### Pass 2 Review (2026-02-08)
 **Issues Found:** 0 High, 1 Medium, 5 Low
@@ -447,3 +450,10 @@ Claude Opus 4.6 (claude-opus-4-6)
 - **L2**: `login.tsx` now reuses `extractErrorMessage()` from `utils.ts` instead of duplicating logic
 - **L3/L4**: Updated story File List with `exceptions.py`, `package-lock.json`, and review-modified files
 - **L5**: Added blank line before exception handler decorator in `main.py`
+
+### Pass 3: M4 Resolution (2026-02-13)
+**Deferred item resolved:** Frontend E2E tests
+- Created `frontend/tests/auth-flow.spec.ts` — Full registration → login → logout E2E flow
+- Tests verify JWT `access_token` is stored in localStorage after login
+- Tests verify both `access_token` and `refresh_token` are cleared from localStorage after logout
+- Existing `login.spec.ts` (9 tests) and `sign-up.spec.ts` (9 tests) already cover component-level validation/submission via Playwright

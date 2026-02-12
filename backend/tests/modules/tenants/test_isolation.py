@@ -223,12 +223,25 @@ class TestJWTTenantContext:
         assert payload["tenant_id"] is not None
 
     def test_missing_tenant_id_in_token_returns_403(
-        self, client: TestClient
+        self, client: TestClient, db: Session
     ):
         """Token without tenant_id should be rejected with 403."""
+        # Use a real user so get_current_user passes — the tenant check should fail
+        from app.modules.users.service import create_user
+        from app.models import UserCreate
+
+        user = create_user(
+            session=db,
+            user_create=UserCreate(
+                email=f"no-tenant-{uuid.uuid4().hex[:8]}@example.com",
+                password="password123",
+            ),
+            tenant_id=DEFAULT_TENANT_ID,
+        )
+
         # Create a token manually without tenant_id
         token = security.create_access_token(
-            subject=str(uuid.uuid4()),
+            subject=str(user.id),
             expires_delta=timedelta(minutes=30),
             tenant_id=None,
         )
