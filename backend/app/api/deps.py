@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Generator
-from typing import Annotated
+from typing import Annotated, Callable
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -12,10 +12,12 @@ from sqlmodel import Session
 from app.core import security
 from app.core.config import settings
 from app.core.db import engine
+from app.core.exceptions import AppHTTPException
 from app.modules.auth.schemas import TokenPayload
 from app.modules.tenants.models import Tenant
 from app.modules.tenants.service import get_tenant_by_id
 from app.modules.users.models import User
+from app.modules.roles.service import get_user_permissions
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_V1_STR}/login/access-token"
@@ -109,3 +111,81 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
             status_code=403, detail="The user doesn't have enough privileges"
         )
     return current_user
+
+
+def get_current_admin_or_superuser(
+    session: SessionDep, current_user: CurrentUser
+) -> User:
+    """
+    Dependency that allows superusers AND users with the 'Admin' role.
+    Used for role management and user-role assignment endpoints (AC 2, 6).
+    """
+    if current_user.is_superuser:
+        return current_user
+    if current_user.role_id:
+        from app.modules.roles.models import Role as RoleModel
+
+        role = session.get(RoleModel, current_user.role_id)
+        if role and role.name == "Admin":
+            return current_user
+    raise AppHTTPException(
+        status_code=403,
+        detail="Insufficient privileges",
+        code="INSUFFICIENT_PRIVILEGES",
+    )
+
+
+AdminOrSuperuser = Annotated[User, Depends(get_current_admin_or_superuser)]
+
+
+def get_current_user_permissions(
+    session: SessionDep, current_user: CurrentUser
+) -> list[str]:
+    """
+    Get list of module names the current user has access to.
+    Resolves permissions from the user's role.
+    """
+    return get_user_permissions(session=session, user_id=current_user.id)
+
+
+CurrentUserPermissions = Annotated[list[str], Depends(get_current_user_permissions)]
+
+
+def require_permission(module_name: str) -> Callable:
+    """
+    FastAPI dependency factory for RBAC permission checking.
+
+    Usage:
+        @router.get("/color-lab", dependencies=[Depends(require_permission("color_lab"))])
+
+    RBAC Flow:
+    1. Superusers bypass permission checks (always allowed)
+    2. Load user's role from DB
+    3. Load role's permissions
+    4. Check if module_name has has_access=True
+    5. Raise 403 if denied
+
+    Permission checks always resolve from DB (no caching), so changes take effect
+    immediately without token refresh.
+    """
+
+    def permission_checker(
+        session: SessionDep,
+        current_user: CurrentUser,
+    ) -> None:
+        # Superuser bypass - always grant access
+        if current_user.is_superuser:
+            return
+
+        # Get user's permissions
+        user_permissions = get_user_permissions(session=session, user_id=current_user.id)
+
+        # Check if user has permission for this module
+        if module_name not in user_permissions:
+            raise AppHTTPException(
+                status_code=403,
+                detail="Insufficient permissions",
+                code="PERMISSION_DENIED",
+            )
+
+    return permission_checker

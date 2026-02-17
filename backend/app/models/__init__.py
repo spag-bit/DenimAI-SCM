@@ -30,6 +30,14 @@ from app.modules.users.schemas import (
     UserUpdate,
     UserUpdateMe,
 )
+from app.modules.roles.models import Role, RolePermission
+from app.modules.roles.schemas import (
+    RoleCreate,
+    RolePublic,
+    RoleUpdate,
+    RoleWithPermissions,
+    PermissionUpdate,
+)
 
 __all__ = [
     "SQLModel",
@@ -52,6 +60,13 @@ __all__ = [
     "User",
     "UserPublic",
     "UsersPublic",
+    "Role",
+    "RolePermission",
+    "RoleCreate",
+    "RolePublic",
+    "RoleUpdate",
+    "RoleWithPermissions",
+    "PermissionUpdate",
     "ItemBase",
     "ItemCreate",
     "ItemUpdate",

@@ -47,8 +47,16 @@ class UserPublic(CamelModel):
     full_name: str | None = None
     created_at: datetime | None = None
     tenant_id: uuid.UUID
+    role_id: uuid.UUID | None = None
+    role_name: str | None = None
 
 
 class UsersPublic(CamelModel):
     data: list[UserPublic]
     count: int
+
+
+class RoleAssignmentRequest(CamelModel):
+    """Request body for assigning a role to a user (PATCH /users/{id}/role)."""
+
+    role_id: uuid.UUID

@@ -2,6 +2,8 @@ from sqlmodel import Session, create_engine, select
 
 from app.core.config import settings
 from app.models import User, UserCreate
+from app.modules.roles.models import Role
+from app.modules.roles.service import seed_default_roles
 from app.modules.tenants.service import get_or_create_default_tenant
 from app.modules.users.service import create_user
 
@@ -25,6 +27,9 @@ def init_db(session: Session) -> None:
     # Create default tenant if it doesn't exist (multi-tenancy support)
     default_tenant = get_or_create_default_tenant(session=session)
 
+    # Seed default roles for the default tenant (RBAC - Story 1.3)
+    seed_default_roles(session=session, tenant_id=default_tenant.id)
+
     user = session.exec(
         select(User).where(User.email == settings.FIRST_SUPERUSER)
     ).first()
@@ -37,3 +42,15 @@ def init_db(session: Session) -> None:
         user = create_user(
             session=session, user_create=user_in, tenant_id=default_tenant.id
         )
+
+    # Assign Admin role to superuser if not already assigned (idempotent)
+    if not user.role_id:
+        admin_role = session.exec(
+            select(Role)
+            .where(Role.tenant_id == default_tenant.id)
+            .where(Role.name == "Admin")
+        ).first()
+        if admin_role:
+            user.role_id = admin_role.id
+            session.add(user)
+            session.commit()

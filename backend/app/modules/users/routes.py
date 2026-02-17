@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import col, delete, func, select
 
 from app.api.deps import (
+    AdminOrSuperuser,
     CurrentTenantId,
     CurrentUser,
     SessionDep,
@@ -16,6 +17,7 @@ from app.models import Item
 from app.models.base import Message
 from app.modules.users.models import User
 from app.modules.users.schemas import (
+    RoleAssignmentRequest,
     UpdatePassword,
     UserCreate,
     UserPublic,
@@ -29,8 +31,10 @@ from app.modules.tenants.service import (
     DEFAULT_TENANT_ID,
     get_or_create_default_tenant,
 )
+from app.modules.roles.service import assign_role_to_user, get_user_permissions
 from app.services.audit import AuditService
 from app.utils import generate_new_account_email, send_email
+
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -141,6 +145,22 @@ def read_user_me(current_user: CurrentUser) -> Any:
     Get current user.
     """
     return current_user
+
+
+@router.get("/me/permissions")
+def read_user_permissions(
+    session: SessionDep,
+    current_user: CurrentUser,
+) -> Any:
+    """
+    Get current user's accessible modules.
+    Superusers get all modules (AC 7). Other users resolve via role permissions (AC 1).
+    """
+    if current_user.is_superuser:
+        from app.modules.roles.service import PLATFORM_MODULES
+        return {"permissions": PLATFORM_MODULES}
+    permissions = get_user_permissions(session=session, user_id=current_user.id)
+    return {"permissions": permissions}
 
 
 @router.delete("/me", response_model=Message)
@@ -257,6 +277,43 @@ def update_user_endpoint(
 
     db_user = update_user(session=session, db_user=db_user, user_in=user_in)
     return db_user
+
+
+@router.patch("/{user_id}/role", response_model=UserPublic)
+def assign_role_to_user_endpoint(
+    session: SessionDep,
+    current_user: AdminOrSuperuser,
+    current_tenant_id: CurrentTenantId,
+    user_id: uuid.UUID,
+    request: Request,
+    role_assignment: RoleAssignmentRequest,
+) -> Any:
+    """
+    Assign a role to a user.
+    Admin or superuser only (AC 6).
+    Validates that the role and user are in the same tenant.
+    """
+
+    ip_address = request.client.host if request.client else None
+
+    # Assign role (validation happens in service layer)
+    updated_user = assign_role_to_user(
+        session=session, user_id=user_id, role_id=role_assignment.role_id
+    )
+
+    # Audit log the role assignment
+    AuditService.log(
+        session,
+        action="user.role.assigned",
+        user_id=current_user.id,
+        resource_type="user",
+        resource_id=user_id,
+        details={"role_id": str(role_assignment.role_id)},
+        ip_address=ip_address,
+        tenant_id=current_tenant_id,
+    )
+
+    return updated_user
 
 
 @router.delete("/{user_id}", dependencies=[Depends(get_current_active_superuser)])

@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from pydantic import EmailStr
 from sqlalchemy import DateTime, UniqueConstraint
@@ -11,6 +11,7 @@ from app.models.base import get_datetime_utc
 if TYPE_CHECKING:
     from app.models import Item
     from app.modules.tenants.models import Tenant
+    from app.modules.roles.models import Role
 
 
 class UserBase(SQLModel):
@@ -40,5 +41,19 @@ class User(UserBase, table=True):
     )
     tenant: "Tenant" = Relationship(back_populates="users")
 
+    # RBAC: User has a role (nullable for backward compatibility)
+    role_id: uuid.UUID | None = Field(
+        default=None,
+        foreign_key="role.id",
+        index=True,
+        nullable=True,
+    )
+    role: Optional["Role"] = Relationship(back_populates="users")
+
     # User's items
     items: list["Item"] = Relationship(back_populates="owner", cascade_delete=True)
+
+    @property
+    def role_name(self) -> str | None:
+        """Resolve role name from relationship for API serialization."""
+        return self.role.name if self.role else None
