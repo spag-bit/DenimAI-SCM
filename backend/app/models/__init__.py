@@ -20,6 +20,18 @@ from app.models.base import (
 from app.modules.tenants.models import Tenant
 from app.modules.tenants.schemas import TenantCreate, TenantPublic
 from app.modules.auth.schemas import NewPassword, Token, TokenPayload
+# Factories must be imported BEFORE users to avoid circular imports:
+# users/models.py imports UserFactory from factories/association.py at runtime.
+# Loading factories/models.py first ensures app.models is already in sys.modules
+# when factories/models.py imports from app.models.base, so __init__.py is not re-run.
+from app.modules.factories.association import UserFactory
+from app.modules.factories.models import Factory
+from app.modules.factories.schemas import (
+    FactoryCreate,
+    FactoryPublic,
+    FactoryUpdate,
+    FactoriesPublic,
+)
 from app.modules.users.models import User, UserBase
 from app.modules.users.schemas import (
     UpdatePassword,
@@ -67,6 +79,12 @@ __all__ = [
     "RoleUpdate",
     "RoleWithPermissions",
     "PermissionUpdate",
+    "Factory",
+    "UserFactory",
+    "FactoryCreate",
+    "FactoryPublic",
+    "FactoryUpdate",
+    "FactoriesPublic",
     "ItemBase",
     "ItemCreate",
     "ItemUpdate",

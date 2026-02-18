@@ -6,6 +6,8 @@ from app.modules.roles.models import Role
 from app.modules.roles.service import seed_default_roles
 from app.modules.tenants.service import get_or_create_default_tenant
 from app.modules.users.service import create_user
+from app.modules.factories.service import seed_default_factory
+from app.modules.factories.models import UserFactory
 
 engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
 
@@ -54,3 +56,17 @@ def init_db(session: Session) -> None:
             user.role_id = admin_role.id
             session.add(user)
             session.commit()
+
+    # Seed default factory for the default tenant (Factory Hierarchy - Story 1.4)
+    default_factory = seed_default_factory(session=session, tenant_id=default_tenant.id)
+
+    # Assign superuser to default factory if not already assigned (idempotent)
+    existing_assignment = session.exec(
+        select(UserFactory)
+        .where(UserFactory.user_id == user.id)
+        .where(UserFactory.factory_id == default_factory.id)
+    ).first()
+    if not existing_assignment:
+        uf = UserFactory(user_id=user.id, factory_id=default_factory.id)
+        session.add(uf)
+        session.commit()

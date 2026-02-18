@@ -20,18 +20,31 @@ from app.modules.users.schemas import (
     RoleAssignmentRequest,
     UpdatePassword,
     UserCreate,
+    UserCreateByAdmin,
     UserPublic,
     UserRegister,
     UsersPublic,
+    UsersPublicPaginated,
     UserUpdate,
+    UserUpdateByAdmin,
     UserUpdateMe,
 )
-from app.modules.users.service import create_user, get_user_by_email, update_user
+from app.modules.users.service import (
+    create_user,
+    create_user_by_admin,
+    deactivate_user,
+    get_user_by_email,
+    get_users_by_tenant,
+    update_user,
+    update_user_by_admin,
+)
 from app.modules.tenants.service import (
     DEFAULT_TENANT_ID,
     get_or_create_default_tenant,
 )
 from app.modules.roles.service import assign_role_to_user, get_user_permissions
+from app.modules.factories.schemas import FactoryAssignmentRequest
+from app.modules.factories.service import assign_factories_to_user
 from app.services.audit import AuditService
 from app.utils import generate_new_account_email, send_email
 
@@ -316,6 +329,47 @@ def assign_role_to_user_endpoint(
     return updated_user
 
 
+@router.patch("/{user_id}/factories", response_model=UserPublic)
+def assign_factories_to_user_endpoint(
+    session: SessionDep,
+    current_user: AdminOrSuperuser,
+    current_tenant_id: CurrentTenantId,
+    user_id: uuid.UUID,
+    request: Request,
+    factory_assignment: FactoryAssignmentRequest,
+) -> Any:
+    """
+    Assign factories to a user (replaces existing assignments).
+    Admin or superuser only (AC 5).
+    Validates all factories belong to the same tenant as the user.
+    """
+    ip_address = request.client.host if request.client else None
+
+    # Perform factory assignment (validation in service layer)
+    assigned_factory_ids = assign_factories_to_user(
+        session=session,
+        user_id=user_id,
+        factory_ids=factory_assignment.factory_ids,
+        tenant_id=current_tenant_id,
+    )
+
+    # Audit log the factory assignment
+    AuditService.log(
+        session,
+        action="user.factories.assigned",
+        user_id=current_user.id,
+        resource_type="user",
+        resource_id=user_id,
+        details={"factory_ids": [str(fid) for fid in assigned_factory_ids]},
+        ip_address=ip_address,
+        tenant_id=current_tenant_id,
+    )
+
+    # Return updated user
+    updated_user = session.get(User, user_id)
+    return updated_user
+
+
 @router.delete("/{user_id}", dependencies=[Depends(get_current_active_superuser)])
 def delete_user(
     session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID
@@ -335,3 +389,138 @@ def delete_user(
     session.delete(user)
     session.commit()
     return Message(message="User deleted successfully")
+
+
+# ---------------------------------------------------------------------------
+# Admin User Management Endpoints (Story 1.5)
+# ---------------------------------------------------------------------------
+
+admin_router = APIRouter(prefix="/admin/users", tags=["admin-users"])
+
+
+@admin_router.get("/", response_model=UsersPublicPaginated)
+def admin_list_users(
+    session: SessionDep,
+    current_user: AdminOrSuperuser,
+    current_tenant_id: CurrentTenantId,
+    page: int = 1,
+    limit: int = 20,
+    factory_id: uuid.UUID | None = None,
+) -> Any:
+    """
+    List all users for the current tenant (admin only).
+    Supports pagination and optional factory filtering.
+    """
+    users, total = get_users_by_tenant(
+        session=session,
+        tenant_id=current_tenant_id,
+        page=page,
+        limit=limit,
+        factory_id=factory_id,
+    )
+    return UsersPublicPaginated(items=users, total=total, page=page, limit=limit)
+
+
+@admin_router.post("/", response_model=UserPublic, status_code=201)
+def admin_create_user(
+    session: SessionDep,
+    current_user: AdminOrSuperuser,
+    current_tenant_id: CurrentTenantId,
+    request: Request,
+    user_in: UserCreateByAdmin,
+) -> Any:
+    """
+    Create a new user within the admin's tenant.
+    Validates role and factories belong to the same tenant.
+    """
+    ip_address = request.client.host if request.client else None
+
+    user = create_user_by_admin(
+        session=session, user_in=user_in, tenant_id=current_tenant_id
+    )
+
+    AuditService.log(
+        session,
+        action="user.admin.created",
+        user_id=current_user.id,
+        resource_type="user",
+        resource_id=user.id,
+        details={"email": user.email, "role_id": str(user_in.role_id)},
+        ip_address=ip_address,
+        tenant_id=current_tenant_id,
+    )
+
+    return user
+
+
+@admin_router.put("/{user_id}", response_model=UserPublic)
+def admin_update_user(
+    session: SessionDep,
+    current_user: AdminOrSuperuser,
+    current_tenant_id: CurrentTenantId,
+    user_id: uuid.UUID,
+    request: Request,
+    user_in: UserUpdateByAdmin,
+) -> Any:
+    """
+    Update a user's profile, role, factories, or active status.
+    Validates user belongs to admin's tenant.
+    """
+    ip_address = request.client.host if request.client else None
+
+    target_user = session.get(User, user_id)
+    if not target_user or target_user.tenant_id != current_tenant_id:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    updated_user = update_user_by_admin(
+        session=session, user=target_user, user_in=user_in, tenant_id=current_tenant_id
+    )
+
+    AuditService.log(
+        session,
+        action="user.admin.updated",
+        user_id=current_user.id,
+        resource_type="user",
+        resource_id=user_id,
+        details=user_in.model_dump(exclude_unset=True, mode="json"),
+        ip_address=ip_address,
+        tenant_id=current_tenant_id,
+    )
+
+    return updated_user
+
+
+@admin_router.delete("/{user_id}", status_code=204)
+def admin_deactivate_user(
+    session: SessionDep,
+    current_user: AdminOrSuperuser,
+    current_tenant_id: CurrentTenantId,
+    user_id: uuid.UUID,
+    request: Request,
+) -> None:
+    """
+    Deactivate a user (soft delete). Admin cannot deactivate themselves.
+    """
+    ip_address = request.client.host if request.client else None
+
+    if user_id == current_user.id:
+        raise HTTPException(
+            status_code=400, detail="Cannot deactivate your own account"
+        )
+
+    target_user = session.get(User, user_id)
+    if not target_user or target_user.tenant_id != current_tenant_id:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    deactivate_user(session=session, user=target_user)
+
+    AuditService.log(
+        session,
+        action="user.admin.deactivated",
+        user_id=current_user.id,
+        resource_type="user",
+        resource_id=user_id,
+        details={"email": target_user.email},
+        ip_address=ip_address,
+        tenant_id=current_tenant_id,
+    )

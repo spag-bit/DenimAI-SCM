@@ -1,45 +1,40 @@
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { Suspense } from "react"
 
-import { type UserPublic, UsersService } from "@/client"
-import AddUser from "@/components/Admin/AddUser"
-import { columns, type UserTableData } from "@/components/Admin/columns"
+import { UsersService } from "@/client"
 import { DataTable } from "@/components/Common/DataTable"
 import PendingUsers from "@/components/Pending/PendingUsers"
+import AddAdminUser from "@/features/admin/components/AddAdminUser"
+import {
+  type AdminUserTableData,
+  columns,
+} from "@/features/admin/components/columns"
+import { useAdminUsers } from "@/features/admin/hooks/useAdminUsers"
 import useAuth from "@/hooks/useAuth"
-
-function getUsersQueryOptions() {
-  return {
-    queryFn: () => UsersService.readUsers({ skip: 0, limit: 100 }),
-    queryKey: ["users"],
-  }
-}
 
 export const Route = createFileRoute("/_layout/admin")({
   component: Admin,
   beforeLoad: async () => {
     const user = await UsersService.readUserMe()
-    if (!user.is_superuser) {
-      throw redirect({
-        to: "/",
-      })
+    // Allow superusers and users with Admin role
+    if (!user.is_superuser && user.role_name !== "Admin") {
+      throw redirect({ to: "/" })
     }
   },
   head: () => ({
-    meta: [
-      {
-        title: "Admin - Denim AI SCM",
-      },
-    ],
+    meta: [{ title: "User Management - Denim AI SCM" }],
   }),
 })
 
 function UsersTableContent() {
   const { user: currentUser } = useAuth()
-  const { data: users } = useSuspenseQuery(getUsersQueryOptions())
+  const { data, isLoading } = useAdminUsers()
 
-  const tableData: UserTableData[] = users.data.map((user: UserPublic) => ({
+  if (isLoading || !data) {
+    return <PendingUsers />
+  }
+
+  const tableData: AdminUserTableData[] = data.items.map((user) => ({
     ...user,
     isCurrentUser: currentUser?.id === user.id,
   }))
@@ -60,12 +55,14 @@ function Admin() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Users</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            User Management
+          </h1>
           <p className="text-muted-foreground">
-            Manage user accounts and permissions
+            Create, edit, and manage user accounts for your organization
           </p>
         </div>
-        <AddUser />
+        <AddAdminUser />
       </div>
       <UsersTable />
     </div>

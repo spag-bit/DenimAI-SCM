@@ -49,11 +49,41 @@ class UserPublic(CamelModel):
     tenant_id: uuid.UUID
     role_id: uuid.UUID | None = None
     role_name: str | None = None
+    factory_ids: list[uuid.UUID] = []
+    factory_names: list[str] = []
 
 
 class UsersPublic(CamelModel):
     data: list[UserPublic]
     count: int
+
+
+class UserCreateByAdmin(CamelModel):
+    """Admin creates a new user with role and factory assignments."""
+
+    email: EmailStr = Field(max_length=255)
+    full_name: str = Field(max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    role_id: uuid.UUID
+    factory_ids: list[uuid.UUID]
+
+
+class UserUpdateByAdmin(CamelModel):
+    """Admin updates a user's profile, role, factories, or active status."""
+
+    full_name: str | None = Field(default=None, max_length=255)
+    role_id: uuid.UUID | None = None
+    factory_ids: list[uuid.UUID] | None = None
+    is_active: bool | None = None
+
+
+class UsersPublicPaginated(CamelModel):
+    """Paginated user list for admin user management."""
+
+    items: list[UserPublic]
+    total: int
+    page: int
+    limit: int
 
 
 class RoleAssignmentRequest(CamelModel):

@@ -19,6 +19,9 @@ from app.modules.tenants.service import get_tenant_by_id
 from app.modules.users.models import User
 from app.modules.roles.service import get_user_permissions
 
+# Company-level roles bypass factory filtering and see all factories within their tenant.
+_COMPANY_LEVEL_ROLES = frozenset({"Admin", "Operations Manager"})
+
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_V1_STR}/login/access-token"
 )
@@ -149,6 +152,46 @@ def get_current_user_permissions(
 
 
 CurrentUserPermissions = Annotated[list[str], Depends(get_current_user_permissions)]
+
+
+def get_factory_ids(
+    session: SessionDep,
+    current_user: CurrentUser,
+) -> list[uuid.UUID] | None:
+    """
+    Resolve factory IDs for the current user's data scoping.
+
+    Factory Scoping Logic:
+    - Superusers: return None (see all factories in all tenants)
+    - Company-level roles (Admin, Operations Manager): return None (see all tenant factories)
+    - Factory-level roles (QC Inspector, Color Lab Technician, Production Planner,
+      Factory Supervisor): return list of assigned factory IDs
+
+    Returns:
+        None  → no factory filter (company-level or superuser)
+        []    → factory-scoped user with no assignments (sees empty results)
+        [uuid, ...] → factory-scoped user with specific factory assignments
+    """
+    # Superuser bypass: sees all factories
+    if current_user.is_superuser:
+        return None
+
+    # Determine role
+    if current_user.role_id:
+        from app.modules.roles.models import Role as RoleModel
+
+        role = session.get(RoleModel, current_user.role_id)
+        if role and role.name in _COMPANY_LEVEL_ROLES:
+            # Company-level role: no factory filter
+            return None
+
+    # Factory-level role (or no role): return assigned factory IDs
+    session.refresh(current_user, attribute_names=["factories"])
+    return [f.id for f in current_user.factories]
+
+
+# Type alias for the factory IDs dependency
+CurrentUserFactories = Annotated[list[uuid.UUID] | None, Depends(get_factory_ids)]
 
 
 def require_permission(module_name: str) -> Callable:

@@ -43,8 +43,10 @@ export function AppSidebar() {
     return hasPermission(item.permission)
   })
 
-  // Add Admin item if user is superuser
-  const items = currentUser?.is_superuser
+  // Add Admin item if user is superuser or has Admin role
+  const isAdmin =
+    currentUser?.is_superuser || currentUser?.role_name === "Admin"
+  const items = isAdmin
     ? [...filteredItems, { icon: Users, title: "Admin", path: "/admin" }]
     : filteredItems
 
